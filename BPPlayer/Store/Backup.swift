@@ -34,15 +34,15 @@ public enum BackupCrypto {
 
     public static let format = "bp-player-backup-enc"
     public static let version = 2
-    static let kdf = "pbkdf2-sha256"
-    static let iterations = 210_000
-    static let saltBytes = 16
-    static let nonceBytes = 12
+    public static let kdf = "pbkdf2-sha256"
+    public static let iterations = 210_000
+    public static let saltBytes = 16
+    public static let nonceBytes = 12
 
     // MARK: 加密
 
-    public static func encrypt(_ plaintext: Data, password: String,
-                               iterations: Int = iterations) throws -> Data {
+    public static func encrypt(_ plaintext: Data, password: String) throws -> Data {
+        let iterations = BackupCrypto.iterations
         var salt = Data(count: saltBytes)
         _ = salt.withUnsafeMutableBytes { SecRandomCopyBytes(kSecRandomDefault, saltBytes, $0.baseAddress!) }
         var nonce = Data(count: nonceBytes)

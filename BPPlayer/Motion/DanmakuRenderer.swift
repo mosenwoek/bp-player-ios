@@ -19,14 +19,20 @@ import UIKit
 public struct DanmakuScheduler {
 
     /// 一条正在飞的弹幕
-    struct Active: Identifiable {
-        let id: UUID
-        let comment: DanmakuComment
-        let lane: Int
+    public struct Active: Identifiable {
+        public var id: UUID { _id }
+        let _id: UUID
+        public let comment: DanmakuComment
+        public let lane: Int
         /// 进入时间（秒）
-        let startTime: Double
+        public let startTime: Double
         /// 预计离开时间
-        let endTime: Double
+        public let endTime: Double
+
+        init(id: UUID, comment: DanmakuComment, lane: Int, startTime: Double, endTime: Double) {
+            self._id = id; self.comment = comment; self.lane = lane
+            self.startTime = startTime; self.endTime = endTime
+        }
     }
 
     public var laneCount: Int

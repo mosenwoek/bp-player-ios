@@ -9,6 +9,7 @@
 
 import Foundation
 import AVFoundation
+import SwiftUI
 import Combine
 #if canImport(UIKit)
 import UIKit
@@ -357,5 +358,14 @@ extension AVPlayerBackend {
 
     public func addExternalSubtitle(_ url: URL) {
         // AVPlayer 不支持运行时加外挂字幕，需走自绘层（后续版本）
+    }
+
+    /// 协议要求：按轨道序号选字幕（nil = 关闭）
+    public func selectSubtitle(_ index: Int?) {
+        guard let index else {
+            Task { await selectSubtitle(.off) }
+            return
+        }
+        Task { await selectSubtitle(.embedded(index: index, label: "")) }
     }
 }
