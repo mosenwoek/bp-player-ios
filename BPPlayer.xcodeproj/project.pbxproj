@@ -31,6 +31,7 @@
 		8E87F23B08F373A9C352BFF4 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372993EBED5674D4C8727CB7 /* Glass.swift */; };
 		BDB94EF1E25BE0F41C4EA347 /* LucideIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = F897EB5B9521B2B409172B54 /* LucideIcons.swift */; };
 		5A654D1F28A8E3A435AE933A /* ServerIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FEC1691404C328B7CFDC59D /* ServerIcons.swift */; };
+		76B3D6FBBC8833F953B23CA1 /* SettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992AE00C3DE283899FBE36CD /* SettingsComponents.swift */; };
 		05B757A5F2B2E5594016ED99 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13326A1103DD11612FDE1986 /* Theme.swift */; };
 		1215A43012B0C47D45E524B0 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A2BDFFB6EC9CF9F03FA637 /* DetailView.swift */; };
 		8CF988F70B41F8ACDCF798AC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1493374C4EA10E60908BD3C3 /* HomeView.swift */; };
@@ -75,6 +76,7 @@
 		372993EBED5674D4C8727CB7 /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
 		F897EB5B9521B2B409172B54 /* LucideIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LucideIcons.swift; sourceTree = "<group>"; };
 		7FEC1691404C328B7CFDC59D /* ServerIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerIcons.swift; sourceTree = "<group>"; };
+		992AE00C3DE283899FBE36CD /* SettingsComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsComponents.swift; sourceTree = "<group>"; };
 		13326A1103DD11612FDE1986 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		94A2BDFFB6EC9CF9F03FA637 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		1493374C4EA10E60908BD3C3 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -202,6 +204,7 @@
 				372993EBED5674D4C8727CB7 /* Glass.swift */,
 				F897EB5B9521B2B409172B54 /* LucideIcons.swift */,
 				7FEC1691404C328B7CFDC59D /* ServerIcons.swift */,
+				992AE00C3DE283899FBE36CD /* SettingsComponents.swift */,
 				13326A1103DD11612FDE1986 /* Theme.swift */,
 				B007A4E00D2A8F3B62979612 /* LiquidGlass.metal */,
 			);
@@ -320,6 +323,7 @@
 				8E87F23B08F373A9C352BFF4 /* Glass.swift in Sources */,
 				BDB94EF1E25BE0F41C4EA347 /* LucideIcons.swift in Sources */,
 				5A654D1F28A8E3A435AE933A /* ServerIcons.swift in Sources */,
+				76B3D6FBBC8833F953B23CA1 /* SettingsComponents.swift in Sources */,
 				05B757A5F2B2E5594016ED99 /* Theme.swift in Sources */,
 				1215A43012B0C47D45E524B0 /* DetailView.swift in Sources */,
 				8CF988F70B41F8ACDCF798AC /* HomeView.swift in Sources */,

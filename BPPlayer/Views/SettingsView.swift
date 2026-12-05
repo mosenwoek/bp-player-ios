@@ -50,15 +50,21 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var content: some View {
-        Form {
-            appearanceSection
-            motionSection
-            playbackSection
-            danmakuSection
-            accountSection
-            dataSection
-            aboutSection
+        ScrollView {
+            VStack(spacing: 18) {
+                appearanceSection
+                motionSection
+                playbackSection
+                danmakuSection
+                accountSection
+                dataSection
+                aboutSection
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 6)
+            .padding(.bottom, 90)
         }
+        .background(store.theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showTrakt) {
             TraktView().environmentObject(store).presentationDetents([.large])
         }
@@ -76,6 +82,175 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showBackup) {
             BackupExportView().environmentObject(store)
+        }
+    }
+
+    // MARK: 外观
+    // MARK: 外观
+
+    private var appearanceSection: some View {
+        SettingsSection("外观") {
+            SettingsRow(title: "主题风格", showsChevron: true) {
+                Menu {
+                    ForEach(ThemePreset.allCases) { p in
+                        Button(p.rawValue) { store.themePreset = p }
+                    }
+                } label: {
+                    Text(store.themePreset.rawValue)
+                        .font(.system(size: 12))
+                        .foregroundStyle(store.theme.textDim)
+                }
+            }
+            SettingsDivider()
+            SettingsRow(icon: .sunMedium, title: "亮色模式") {
+                GlassToggle(isOn: $store.isDay, accent: store.theme.accent)
+            }
+        }
+    }
+
+    // MARK: 动效
+
+    private var motionSection: some View {
+        SettingsSection("动效",
+                        footer: "参数与 bp-motion-kit 逐项对应：RotateY 64°、缩放 0.76、透明度 0.84。") {
+            SettingsRow(icon: .gauge, title: "启用动效") {
+                GlassToggle(isOn: $animated, accent: store.theme.accent)
+                    .compatOnChange(of: animated) { v in store.setAnimated(v) }
+            }
+            SettingsDivider()
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("动画速度")
+                        .font(.system(size: 14))
+                        .foregroundStyle(store.theme.text)
+                    Spacer()
+                    Text(String(format: "%.1f×", speed))
+                        .font(.system(size: 12, design: .monospaced))
+                        .foregroundStyle(store.theme.textDim)
+                }
+                Slider(value: $speed, in: 0.5...2.0, step: 0.1)
+                    .tint(store.theme.accent)
+                    .compatOnChange(of: speed) { v in store.setSpeed(v) }
+            }
+            .padding(.horizontal, 13)
+            .padding(.vertical, 11)
+        }
+    }
+
+    // MARK: 播放
+
+    private var playbackSection: some View {
+        SettingsSection("播放",
+                        footer: MPVBackend.isSupported
+                            ? "两个内核可在播放中切换，进度不丢。"
+                            : "当前构建未集成 MPVKit。要启用 libmpv，用 CI 的 enable_mpv 开关。") {
+            ForEach(Array(PlaybackBackendKind.allCases.enumerated()), id: \.offset) { pair in
+                let kind = pair.element
+                SettingsRow(icon: kind == .avplayer ? .play : .cpu,
+                            title: kind.rawValue,
+                            subtitle: kind.detail,
+                            showsChevron: false) {
+                    if store.engine == kind {
+                        LucideGlyph(.check, size: 14, color: store.theme.accent)
+                    }
+                }
+                .opacity(kind.isAvailable ? 1 : 0.4)
+                .onTapGesture {
+                    if kind.isAvailable { store.engine = kind }
+                }
+                if kind != PlaybackBackendKind.allCases.last {
+                    SettingsDivider()
+                }
+            }
+            SettingsDivider()
+            SettingsRow(icon: .download, title: "离线下载",
+                        subtitle: "\(DownloadEngine.shared.tasks.count) 个任务",
+                        showsChevron: true) {
+                EmptyView()
+            }
+            .onTapGesture { showDownloads = true }
+        }
+    }
+
+    // MARK: 弹幕
+
+    private var danmakuSection: some View {
+        SettingsSection("弹幕",
+                        footer: "弹幕来自 dandanplay 或自建服务。官方接口需要 AppId/AppSecret。") {
+            SettingsRow(icon: .subtitles, title: "启用弹幕") {
+                GlassToggle(isOn: $store.danmakuPrefs.enabled, accent: store.theme.accent)
+            }
+            SettingsDivider()
+            NavigationLink {
+                DanmakuSettingsView().environmentObject(store)
+            } label: {
+                SettingsRow(icon: .palette, title: "弹幕参数", showsChevron: true) { EmptyView() }
+            }
+            .buttonStyle(.plain)
+            SettingsDivider()
+            SettingsRow(icon: .cloud, title: "弹幕源", showsChevron: true) { EmptyView() }
+                .onTapGesture { showDanmakuSources = true }
+        }
+    }
+
+    // MARK: 账号
+
+    private var accountSection: some View {
+        SettingsSection("账号同步") {
+            SettingsRow(icon: .check,
+                        title: "Trakt",
+                        subtitle: TraktSync.shared.isAuthorized
+                            ? (TraktSync.shared.username.isEmpty ? "已连接" : TraktSync.shared.username)
+                            : "未连接",
+                        showsChevron: true) { EmptyView() }
+                .onTapGesture { showTrakt = true }
+        }
+    }
+
+    // MARK: 数据
+
+    private var dataSection: some View {
+        SettingsSection("数据") {
+            SettingsRow(icon: .share, title: "导出备份", showsChevron: true) { EmptyView() }
+                .onTapGesture { showBackup = true }
+            SettingsDivider()
+            SettingsRow(icon: .download, title: "导入备份", showsChevron: true) { EmptyView() }
+                .onTapGesture { showRestore = true }
+            SettingsDivider()
+            SettingsRow(icon: .cloudUpload, title: "WebDAV",
+                        subtitle: store.webdav.config.isConfigured ? "已配置" : "未配置",
+                        showsChevron: true) { EmptyView() }
+                .onTapGesture { showWebDav = true }
+            SettingsDivider()
+            SettingsRow(icon: .download, title: "下载管理",
+                        subtitle: "\(DownloadEngine.shared.tasks.count)",
+                        showsChevron: true) { EmptyView() }
+                .onTapGesture { showDownloads = true }
+        }
+    }
+
+    // MARK: 关于
+
+    private var aboutSection: some View {
+        SettingsSection("关于") {
+            SettingsRow(title: "版本", value: "1.1.0 (iOS)")
+            SettingsDivider(inset: 0)
+            SettingsRow(title: "内核",
+                        value: MPVBackend.isSupported ? "AVPlayer + libmpv" : "AVPlayer")
+            SettingsDivider(inset: 0)
+            SettingsRow(title: "来源", value: "mosenwoek/bp-player")
+            if let s = store.activeServer {
+                SettingsDivider(inset: 0)
+                SettingsRow(title: "当前服务器", value: s.displayName)
+                SettingsDivider(inset: 0)
+                SettingsRow(title: "线路", value: "\(s.activeLineIndex + 1)/\(s.lines.count)")
+            }
+            SettingsDivider(inset: 0)
+            SettingsRow(title: "退出登录") { EmptyView() }
+                .onTapGesture {
+                    store.signOut()
+                    dismiss()
+                }
         }
     }
 
