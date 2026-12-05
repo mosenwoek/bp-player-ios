@@ -14,7 +14,7 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP_NAME = "BPPlayer"
 BUNDLE_ID = "com.mosenwoek.bpplayer"
-DEPLOY_TARGET = "17.0"
+DEPLOY_TARGET = "16.0"
 SWIFT_VERSION = "5.0"
 TEAM_ID = ""   # 留空，在 Xcode 里选 Team 或构建设 DEVELOPMENT_TEAM=xxx
 

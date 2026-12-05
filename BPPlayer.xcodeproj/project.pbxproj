@@ -26,6 +26,7 @@
 		22129B3CFDD2140E177916D4 /* PlaybackEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82C9F02FAC571D5F07D953E2 /* PlaybackEngine.swift */; };
 		BFB3FCF4A5C9BDE3B68B8615 /* PlayerSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BE4C0963C7B0307682E87F0 /* PlayerSession.swift */; };
 		4644CBE33380DF98CE2D7F9B /* ServerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26C165AF5A9A98677FA8017A /* ServerStore.swift */; };
+		67D5352D26CF18324827DC27 /* Compat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F570DA740A4F607ABDD3AC /* Compat.swift */; };
 		45C42C3B35B7639D354A073B /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C38234ED6BAD282B13B993 /* Components.swift */; };
 		8E87F23B08F373A9C352BFF4 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372993EBED5674D4C8727CB7 /* Glass.swift */; };
 		BDB94EF1E25BE0F41C4EA347 /* LucideIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = F897EB5B9521B2B409172B54 /* LucideIcons.swift */; };
@@ -34,6 +35,8 @@
 		1215A43012B0C47D45E524B0 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A2BDFFB6EC9CF9F03FA637 /* DetailView.swift */; };
 		8CF988F70B41F8ACDCF798AC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1493374C4EA10E60908BD3C3 /* HomeView.swift */; };
 		A0A0F47A0FD9BC787C8495D0 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3744CA8A3011ED8E6BAC59E2 /* LibraryView.swift */; };
+		BBA175A7E8FFF60F4AAB89A2 /* MainShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85A3F97B6A7AF83A7991BF1C /* MainShell.swift */; };
+		E2E18612C37CF5DDDFAFC2EC /* NavBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02BE4AC4D98972963A374003 /* NavBar.swift */; };
 		243C63E902CBA52700C1DEB7 /* PlayerPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF52CD147F042CD358255BAF /* PlayerPanels.swift */; };
 		4D1CC5586F03961C32A55FC4 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2ABA2EB04C4F06E1B87EF72 /* PlayerView.swift */; };
 		CB8802B2372A05C24B3CC671 /* ServerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD71DEE51CA6F5160127E7E0 /* ServerListView.swift */; };
@@ -67,6 +70,7 @@
 		82C9F02FAC571D5F07D953E2 /* PlaybackEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackEngine.swift; sourceTree = "<group>"; };
 		5BE4C0963C7B0307682E87F0 /* PlayerSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerSession.swift; sourceTree = "<group>"; };
 		26C165AF5A9A98677FA8017A /* ServerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerStore.swift; sourceTree = "<group>"; };
+		96F570DA740A4F607ABDD3AC /* Compat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compat.swift; sourceTree = "<group>"; };
 		D7C38234ED6BAD282B13B993 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		372993EBED5674D4C8727CB7 /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
 		F897EB5B9521B2B409172B54 /* LucideIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LucideIcons.swift; sourceTree = "<group>"; };
@@ -75,6 +79,8 @@
 		94A2BDFFB6EC9CF9F03FA637 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		1493374C4EA10E60908BD3C3 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		3744CA8A3011ED8E6BAC59E2 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		85A3F97B6A7AF83A7991BF1C /* MainShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainShell.swift; sourceTree = "<group>"; };
+		02BE4AC4D98972963A374003 /* NavBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavBar.swift; sourceTree = "<group>"; };
 		CF52CD147F042CD358255BAF /* PlayerPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerPanels.swift; sourceTree = "<group>"; };
 		F2ABA2EB04C4F06E1B87EF72 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		FD71DEE51CA6F5160127E7E0 /* ServerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerListView.swift; sourceTree = "<group>"; };
@@ -191,6 +197,7 @@
 		A38C9FF8D166CC3F1884B415 /* Theme */ = {
 			isa = PBXGroup;
 			children = (
+				96F570DA740A4F607ABDD3AC /* Compat.swift */,
 				D7C38234ED6BAD282B13B993 /* Components.swift */,
 				372993EBED5674D4C8727CB7 /* Glass.swift */,
 				F897EB5B9521B2B409172B54 /* LucideIcons.swift */,
@@ -207,6 +214,8 @@
 				94A2BDFFB6EC9CF9F03FA637 /* DetailView.swift */,
 				1493374C4EA10E60908BD3C3 /* HomeView.swift */,
 				3744CA8A3011ED8E6BAC59E2 /* LibraryView.swift */,
+				85A3F97B6A7AF83A7991BF1C /* MainShell.swift */,
+				02BE4AC4D98972963A374003 /* NavBar.swift */,
 				CF52CD147F042CD358255BAF /* PlayerPanels.swift */,
 				F2ABA2EB04C4F06E1B87EF72 /* PlayerView.swift */,
 				FD71DEE51CA6F5160127E7E0 /* ServerListView.swift */,
@@ -306,6 +315,7 @@
 				22129B3CFDD2140E177916D4 /* PlaybackEngine.swift in Sources */,
 				BFB3FCF4A5C9BDE3B68B8615 /* PlayerSession.swift in Sources */,
 				4644CBE33380DF98CE2D7F9B /* ServerStore.swift in Sources */,
+				67D5352D26CF18324827DC27 /* Compat.swift in Sources */,
 				45C42C3B35B7639D354A073B /* Components.swift in Sources */,
 				8E87F23B08F373A9C352BFF4 /* Glass.swift in Sources */,
 				BDB94EF1E25BE0F41C4EA347 /* LucideIcons.swift in Sources */,
@@ -314,6 +324,8 @@
 				1215A43012B0C47D45E524B0 /* DetailView.swift in Sources */,
 				8CF988F70B41F8ACDCF798AC /* HomeView.swift in Sources */,
 				A0A0F47A0FD9BC787C8495D0 /* LibraryView.swift in Sources */,
+				BBA175A7E8FFF60F4AAB89A2 /* MainShell.swift in Sources */,
+				E2E18612C37CF5DDDFAFC2EC /* NavBar.swift in Sources */,
 				243C63E902CBA52700C1DEB7 /* PlayerPanels.swift in Sources */,
 				4D1CC5586F03961C32A55FC4 /* PlayerView.swift in Sources */,
 				CB8802B2372A05C24B3CC671 /* ServerListView.swift in Sources */,
@@ -344,7 +356,7 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -368,7 +380,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;

@@ -45,7 +45,7 @@ struct HomeView: View {
                 .refreshable { await store.refresh() }
                 .scrollIndicators(.hidden)
             }
-            .navigationDestination(item: $route) { r in
+            .compatNavigationDestination(item: $route) { r in
                 switch r {
                 case let .library(item):
                     LibraryView(library: item)

@@ -43,15 +43,16 @@ struct DetailView: View {
                     footer
                 }
             } else {
-                ContentUnavailableView("加载失败", systemImage: "exclamationmark.triangle",
-                                       description: Text(error ?? "未知错误"))
-                    .padding(.top, 80)
+                CompatEmptyState("加载失败",
+                                 icon: .info,
+                                 description: error ?? "未知错误")
+                    .padding(.top, 60)
             }
         }
         .background(store.theme.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
-        .navigationDestination(item: $route) { r in
+        .compatNavigationDestination(item: $route) { r in
             DetailView(itemId: r.id).environmentObject(store)
         }
         .fullScreenCover(item: $playerRequest) { req in

@@ -109,13 +109,9 @@ public struct LiquidGlass<Content: View>: View {
                                                                        height: geo.size.height),
                                      style: .continuous)
                         .fill(theme.card.opacity(strong ? 0.55 : 0.16))
-                        .layerEffect(
-                            Shader(
-                                function: ShaderFunction(library: .default, name: "liquidGlass"),
-                                arguments: [.float2(Float(geo.size.width), Float(geo.size.height))]
-                            ),
-                            maxSampleOffset: CGSize(width: 24, height: 24)
-                        )
+                        .modifier(LiquidGlassEffect(
+                            width: geo.size.width,
+                            height: geo.size.height))
                         .overlay(
                             RoundedRectangle(
                                 cornerRadius: theme.roundedRadius(corner,
@@ -138,6 +134,31 @@ public struct LiquidGlass<Content: View>: View {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
         return SIMD4<Float>(Float(r), Float(g), Float(b), Float(a))
+    }
+}
+
+// MARK: - 液态玻璃效果（iOS 17 才有 layerEffect）
+
+/// iOS 17: 真实 Metal 折射；iOS 16: 退化为高斯模糊 + 边缘高光。
+struct LiquidGlassEffect: ViewModifier {
+    let width: CGFloat
+    let height: CGFloat
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.layerEffect(
+                Shader(
+                    function: ShaderFunction(library: .default, name: "liquidGlass"),
+                    arguments: [.float2(Float(width), Float(height))]
+                ),
+                maxSampleOffset: CGSize(width: 24, height: 24)
+            )
+        } else {
+            // iOS 16 没有 layerEffect：用材质近似，
+            // 保留圆角与描边，视觉上接近但没有真实折射。
+            content
+                .background(.ultraThinMaterial)
+        }
     }
 }
 

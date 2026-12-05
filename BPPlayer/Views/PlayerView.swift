@@ -80,7 +80,7 @@ struct PlayerView: View {
             hideTask?.cancel()
             UIScreen.main.brightness = CGFloat(originalBrightness)
         }
-        .onChange(of: session.isPlaying) { _, playing in
+        .compatOnChange(of: session.isPlaying) { playing in
             if playing { scheduleHide() } else { showControls() }
         }
         .sheet(isPresented: $showTracks) {

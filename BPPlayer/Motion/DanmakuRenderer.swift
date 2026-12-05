@@ -179,10 +179,10 @@ public struct DanmakuOverlay: View {
                     draw(ctx: &ctx, size: size, now: currentTime)
                 }
             }
-            .onChange(of: currentTime) { _, _ in
+            .compatOnChange(of: currentTime) { _ in
                 advance()
             }
-            .onChange(of: comments.count) { _, _ in
+            .compatOnChange(of: comments.count) { _ in
                 reset()
             }
             .onAppear {
@@ -190,7 +190,7 @@ public struct DanmakuOverlay: View {
                 reset()
                 advance()
             }
-            .onChange(of: geo.size) { _, newSize in
+            .compatOnChange(of: geo.size) { newSize in
                 configure(for: newSize)
             }
         }

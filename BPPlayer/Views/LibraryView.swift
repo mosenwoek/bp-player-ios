@@ -33,7 +33,7 @@ struct LibraryView: View {
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
-                .onChange(of: sort) { _, _ in Task { await reload() } }
+                .compatOnChange(of: sort) { _ in Task { await reload() } }
 
                 if loading && items.isEmpty {
                     LazyVGrid(columns: columns, spacing: 14) {
@@ -64,7 +64,7 @@ struct LibraryView: View {
         .background(store.theme.background.ignoresSafeArea())
         .navigationTitle(library.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $route) { r in
+        .compatNavigationDestination(item: $route) { r in
             DetailView(itemId: r.id).environmentObject(store)
         }
         .task { await reload() }
@@ -167,21 +167,15 @@ struct SearchView: View {
                 }
 
                 if groups.isEmpty && !searching && !term.isEmpty {
-                    ContentUnavailableView {
-                        Label("没有结果", systemImage: "magnifyingglass")
-                    } description: {
-                        Text("换个关键词试试")
-                    }
-                    .padding(.top, 60)
+                    CompatEmptyState("没有结果", icon: .search,
+                                     description: "换个关键词试试")
+                        .padding(.top, 50)
                 }
 
                 if groups.isEmpty && term.isEmpty {
-                    ContentUnavailableView {
-                        Label("搜索所有服务器", systemImage: "magnifyingglass")
-                    } description: {
-                        Text("输入影片 / 剧集名称，会并行查询所有服务器")
-                    }
-                    .padding(.top, 60)
+                    CompatEmptyState("搜索所有服务器", icon: .search,
+                                     description: "输入影片 / 剧集名称，会并行查询所有服务器")
+                        .padding(.top, 50)
                 }
             }
             .background(store.theme.background.ignoresSafeArea())
@@ -189,7 +183,7 @@ struct SearchView: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $term, prompt: "影片 / 剧集 / 专辑")
             .onSubmit(of: .search) { Task { await run() } }
-            .onChange(of: term) { _, newValue in
+            .compatOnChange(of: term) { newValue in
                 if newValue.isEmpty { groups = [] }
             }
             .toolbar {
@@ -197,7 +191,7 @@ struct SearchView: View {
                     Button("关闭") { dismiss() }
                 }
             }
-            .navigationDestination(item: $route) { r in
+            .compatNavigationDestination(item: $route) { r in
                 DetailView(itemId: r.id).environmentObject(store)
             }
         }

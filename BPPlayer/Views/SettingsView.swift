@@ -14,6 +14,9 @@ struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
 
+    /// true 表示作为底部标签页嵌入（不自己开 NavigationStack）
+    var embedded: Bool = false
+
     @State private var animated = MotionStyle.shared.animated
     @State private var speed = Double(MotionStyle.shared.animationSpeed)
     @State private var showBackup = false
@@ -25,41 +28,54 @@ struct SettingsView: View {
     @State private var showEngineInfo = false
 
     var body: some View {
-        NavigationStack {
-            Form {
-                appearanceSection
-                motionSection
-                playbackSection
-                danmakuSection
-                accountSection
-                dataSection
-                aboutSection
+        if embedded {
+            NavigationStack {
+                content
+                    .navigationTitle("设置")
+                    .navigationBarTitleDisplayMode(.large)
             }
-            .navigationTitle("设置")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
-                }
+        } else {
+            NavigationStack {
+                content
+                    .navigationTitle("设置")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("完成") { dismiss() }
+                        }
+                    }
             }
-            .sheet(isPresented: $showTrakt) {
-                TraktView().environmentObject(store).presentationDetents([.large])
-            }
-            .sheet(isPresented: $showWebDav) {
-                WebDavView().environmentObject(store).presentationDetents([.large])
-            }
-            .sheet(isPresented: $showDownloads) {
-                DownloadsView().environmentObject(store).presentationDetents([.large])
-            }
-            .navigationDestination(isPresented: $showDanmakuSources) {
-                DanmakuSourcesView().environmentObject(store)
-            }
-            .sheet(isPresented: $showRestore) {
-                RestoreView().environmentObject(store)
-            }
-            .sheet(isPresented: $showBackup) {
-                BackupExportView().environmentObject(store)
-            }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        Form {
+            appearanceSection
+            motionSection
+            playbackSection
+            danmakuSection
+            accountSection
+            dataSection
+            aboutSection
+        }
+        .sheet(isPresented: $showTrakt) {
+            TraktView().environmentObject(store).presentationDetents([.large])
+        }
+        .sheet(isPresented: $showWebDav) {
+            WebDavView().environmentObject(store).presentationDetents([.large])
+        }
+        .sheet(isPresented: $showDownloads) {
+            DownloadsView().environmentObject(store).presentationDetents([.large])
+        }
+        .navigationDestination(isPresented: $showDanmakuSources) {
+            DanmakuSourcesView().environmentObject(store)
+        }
+        .sheet(isPresented: $showRestore) {
+            RestoreView().environmentObject(store)
+        }
+        .sheet(isPresented: $showBackup) {
+            BackupExportView().environmentObject(store)
         }
     }
 
@@ -80,7 +96,7 @@ struct SettingsView: View {
     private var motionSection: some View {
         Section {
             Toggle("启用动效", isOn: $animated)
-                .onChange(of: animated) { _, v in store.setAnimated(v) }
+                .compatOnChange(of: animated) { v in store.setAnimated(v) }
             HStack {
                 Text("动画速度")
                 Spacer()
@@ -89,7 +105,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
             Slider(value: $speed, in: 0.5...2.0, step: 0.1)
-                .onChange(of: speed) { _, v in store.setSpeed(v) }
+                .compatOnChange(of: speed) { v in store.setSpeed(v) }
         } header: {
             Text("动效")
         } footer: {
@@ -678,11 +694,8 @@ struct DownloadsView: View {
         NavigationStack {
             List {
                 if engine.tasks.isEmpty {
-                    ContentUnavailableView {
-                        Label("没有下载任务", systemImage: "arrow.down.circle")
-                    } description: {
-                        Text("在详情页点「下载」把影片存到本地")
-                    }
+                    CompatEmptyState("没有下载任务", icon: .download,
+                                     description: "在详情页点「下载」把影片存到本地")
                 } else {
                     ForEach(engine.tasks) { task in
                         VStack(alignment: .leading, spacing: 6) {

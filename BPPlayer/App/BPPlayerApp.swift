@@ -33,7 +33,7 @@ struct RootView: View {
             store.theme.background.ignoresSafeArea()
 
             if store.isLoggedIn {
-                HomeView()
+                MainShell()
                     .transition(.opacity)
             } else {
                 ServerListView()

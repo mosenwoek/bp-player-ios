@@ -433,7 +433,7 @@ public struct LumenSwitch: View {
                     }
             )
             .onTapGesture { commit(!isDay) }
-            .onChange(of: isDay) { _, newValue in
+            .compatOnChange(of: isDay) { newValue in
                 guard !isDragging else { return }
                 animate(to: newValue ? 1 : 0)
             }
