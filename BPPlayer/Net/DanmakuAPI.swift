@@ -98,7 +98,7 @@ public final class DanmakuAPI {
 
     public init(base: String = DanmakuAPI.defaultBase,
                 credentials: DanmakuCredentials? = nil) throws {
-        guard let normalized = try? normalizeBase(base), let url = URL(string: normalized) else {
+        guard let normalized = try? Self.normalizeBase(base), let url = URL(string: normalized) else {
             throw DanmakuError.badURL(base)
         }
         self.baseURL = url
