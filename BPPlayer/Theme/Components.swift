@@ -1,3 +1,4 @@
+import SwiftUI
 
 // MARK: - 海报视图
 

@@ -50,7 +50,7 @@ struct IconPathBuilder {
 
 // MARK: - 图标定义
 
-enum LucideIcon: String, CaseIterable {
+public enum LucideIcon: String, CaseIterable, Sendable {
     // 导航
     case house, circlePlay, server, settings, search
     // 详情
@@ -65,7 +65,7 @@ enum LucideIcon: String, CaseIterable {
     case eye, eyeOff, refresh, more, filter, sort, grid, layers
 
     /// 24×24 路径。返回 nil 表示还没实现（用 fallback 圆点占位）。
-    var path: Path? {
+    public var path: Path? {
         switch self {
         case .house: return Self.housePath
         case .server: return Self.serverPath
@@ -255,10 +255,10 @@ public struct LucideGlyph: View {
 
 // MARK: - 导航栏图标（对应 LucideNavGlyph）
 
-enum NavGlyphKind: Int, CaseIterable {
+public enum NavGlyphKind: Int, CaseIterable {
     case home = 0, watch = 1, servers = 2, settings = 3, search = 4
 
-    var icon: LucideIcon {
+    public var icon: LucideIcon {
         switch self {
         case .home: return .house
         case .watch: return .circlePlay
@@ -268,7 +268,7 @@ enum NavGlyphKind: Int, CaseIterable {
         }
     }
 
-    var title: String {
+    public var title: String {
         switch self {
         case .home: return "首页"
         case .watch: return "观看"
