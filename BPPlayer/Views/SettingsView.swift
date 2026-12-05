@@ -335,8 +335,11 @@ struct RestoreView: View {
                 if needsPassword {
                     Section("需要密码") {
                         SecureField("备份密码", text: $password)
-                        Button("解密") { doImport(password: password) }
-                            .disabled(password.isEmpty)
+                        Button("解密") {
+                            guard let data = encryptedFile else { return }
+                            doImport(data: data, password: password)
+                        }
+                        .disabled(password.isEmpty)
                     }
                 }
 

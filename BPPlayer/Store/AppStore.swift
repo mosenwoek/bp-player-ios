@@ -31,7 +31,7 @@ public final class AppStore: ObservableObject {
     /// 服务器 / 多线路 / 秘密基地
     public let servers: ServerStore
     /// 弹幕偏好
-    public let danmakuPrefs = DanmakuPrefs()
+    @Published public var danmakuPrefs = DanmakuPrefs()
     /// 弹幕源
     public let danmakuSources = DanmakuSources()
     /// WebDAV 配置
