@@ -118,8 +118,8 @@ public final class MPVBackend: NSObject, PlaybackBackend {
     private var eventTask: Task<Void, Never>?
     #endif
 
-    /// 编译时是否链接了 MPVKit
-    public static var isSupported: Bool {
+    /// 编译时是否链接了 MPVKit（nonisolated：要在任何上下文里判断）
+    public nonisolated static var isSupported: Bool {
         #if ENABLE_MPV
         return true
         #else

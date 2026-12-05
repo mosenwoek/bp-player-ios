@@ -354,7 +354,7 @@ extension AVPlayerBackend {
     public func subtitleTracks() -> [MPTrack] {
         // AVPlayer 的内嵌字幕轨道转换为统一模型
         guard let item = subtitleItem?.asset,
-              let group = item.mediaSelectionGroup(for: .legible) else { return [] }
+              let group = item.mediaSelectionGroup(forMediaCharacteristic: .legible) else { return [] }
         return group.options.enumerated().map { pair in
             let (idx, option) = pair
             MPTrack(id: idx, label: option.displayName, language: option.languageTag)

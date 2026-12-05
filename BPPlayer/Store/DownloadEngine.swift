@@ -173,7 +173,7 @@ public final class DownloadEngine: ObservableObject {
                 break
             }
             running.insert(next.id)
-            let handle = Task { [weak self] in
+            let handle = Task { @MainActor [weak self] in
                 await self?.run(next)
             }
             observers[next.id] = handle
@@ -280,7 +280,7 @@ public final class DownloadEngine: ObservableObject {
                               isCancelled: @escaping () -> Bool) async throws -> Int64 {
         var req = URLRequest(url: url)
         req.setValue("bytes=\(start)-\(end)", forHTTPHeaderField: "Range")
-        req.timeoutIntervalForRequest = 60
+        req.timeoutInterval = 60
 
         let (bytes, response) = try await session.bytes(for: req)
         guard let http = response as? HTTPURLResponse,

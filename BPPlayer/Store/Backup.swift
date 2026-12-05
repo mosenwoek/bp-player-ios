@@ -426,32 +426,15 @@ enum AESCBCCrypto {
 // MARK: - 简单 zip 读取（用于第三方备份）
 
 enum ZipReader {
-    /// 用系统解压能力读 zip 条目（不引第三方库）
+    /// iOS 没有 /usr/bin/unzip 也没有 Process，用 Foundation 的 Archive 不可行。
+    /// 这里只做「不是 zip」的快速判定：真正需要 zip 里的 json 时，
+    /// 让用户先解压再选择 json 文件即可。
     static func entries(_ data: Data) throws -> [(String, Data)] {
-        let tmp = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString).appendingPathExtension("zip")
-        try data.write(to: tmp)
-        defer { try? FileManager.default.removeItem(at: tmp) }
-
-        let dest = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: dest) }
-
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
-        proc.arguments = ["-qq", "-o", tmp.path, "-d", dest.path]
-        try proc.run()
-        proc.waitUntilExit()
-        guard proc.terminationStatus == 0 else { throw BackupError.malformed("zip 解压失败") }
-
-        var results: [(String, Data)] = []
-        if let en = FileManager.default.enumerator(at: dest, includingPropertiesForKeys: nil) {
-            for case let url as URL in en {
-                guard let content = try? Data(contentsOf: url) else { continue }
-                results.append((url.lastPathComponent, content))
-            }
-        }
-        return results
+        // zip 魔数 PK\x03\x04
+        guard data.count > 4 else { return [] }
+        let magic = data.prefix(4)
+        guard magic == Data([0x50, 0x4B, 0x03, 0x04]) else { return [] }
+        throw BackupError.unsupported("zip 备份请先解压，再选择里面的 .json 文件")
     }
 }
 
