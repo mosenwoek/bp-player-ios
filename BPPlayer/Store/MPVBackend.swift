@@ -268,7 +268,7 @@ public final class MPVBackend: NSObject, PlaybackBackend {
             strdup(arg).map { UnsafePointer<CChar>($0) }
         }
         cArgs.append(nil)
-        _ = cArgs.withUnsafeBufferPointer { buf in
+        _ = cArgs.withUnsafeMutableBufferPointer { buf in
             mpv_command(mpv, buf.baseAddress)
         }
         // 释放 strdup 出来的内存
