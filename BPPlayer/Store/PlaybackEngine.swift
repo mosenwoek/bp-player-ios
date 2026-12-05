@@ -131,22 +131,32 @@ public final class PlaybackEngine: NSObject, ObservableObject {
 
     private func installTimeObserver() {
         let interval = CMTime(seconds: 0.5, preferredTimescale: 600)
+        // 回调是 @Sendable 且不保证在主线程：先取出纯值，再跳回 MainActor 写 @Published。
+        // 直接在闭包里改 isPlaying 会触发
+        // "main actor-isolated property can not be mutated from a Sendable closure"。
+        let player = self.player
         timeObserver = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
-            guard let self else { return }
-            let s = time.seconds
-            if s.isFinite { self.position = s }
-            if let item = self.player.currentItem {
-                let ranges = item.loadedTimeRanges
-                if let last = ranges.last?.timeRangeValue {
-                    let end = (last.start + last.duration).seconds
-                    if end.isFinite { self.buffered = end }
+            let seconds = time.seconds
+            var bufferedEnd: Double?
+            if let item = player.currentItem,
+               let last = item.loadedTimeRanges.last?.timeRangeValue {
+                let end = (last.start + last.duration).seconds
+                if end.isFinite { bufferedEnd = end }
+            }
+            let status = player.timeControlStatus
+            let rate = player.rate
+
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                if seconds.isFinite { self.position = seconds }
+                if let bufferedEnd { self.buffered = bufferedEnd }
+                self.isBuffering = status == .waitingToPlayAtSpecifiedRate
+                if status == .playing {
+                    self.isPlaying = true
+                } else if status == .paused, rate == 0 {
+                    self.isPlaying = false
                 }
             }
-            // 用 timeControlStatus 轮询替代 KVO 订阅，避免未文档化的 KVO 依赖
-            let status = self.player.timeControlStatus
-            self.isBuffering = status == .waitingToPlayAtSpecifiedRate
-            if status == .playing { self.isPlaying = true }
-            else if status == .paused, self.player.rate == 0 { self.isPlaying = false }
         }
     }
 
@@ -203,22 +213,29 @@ public final class PlaybackEngine: NSObject, ObservableObject {
 
     /// AVPlayer 只能选择 mediaSelection，无法加载外部 srt。
     /// 外挂字幕需要走 AVPlayerItemLegibleOutput 或自绘叠加层，这里先支持内嵌轨道。
-    public func selectSubtitle(_ choice: SubtitleChoice) {
-        guard let item = subtitleItem?.asset else { return }
-        let group = AVMediaCharacteristic.legible
-        guard let characteristic = item.availableMediaCharacteristicsWithMediaSelectionOptions
-            .first(where: { $0 == group }),
-              let mediaGroup = subtitleItem?.asset.mediaSelectionGroup(forMediaCharacteristic: characteristic)
-        else { return }
+    ///
+    /// iOS 16 起 `mediaSelectionGroup(forMediaCharacteristic:)` 与
+    /// `availableMediaCharacteristicsWithMediaSelectionOptions` 已弃用，
+    /// 统一走 async 的 `load(_:)`。
+    public func selectSubtitle(_ choice: SubtitleChoice) async {
+        guard let playerItem = subtitleItem else { return }
+        let asset = playerItem.asset
+        do {
+            let characteristics = try await asset.load(.availableMediaCharacteristicsWithMediaSelectionOptions)
+            guard let mediaGroup = try await asset.loadMediaSelectionGroup(for: .legible),
+                  characteristics.contains(.legible) else { return }
 
-        switch choice {
-        case .off:
-            subtitleItem?.select(nil, in: mediaGroup)
-        case let .embedded(index, _):
-            let options = mediaGroup.options
-            if index < options.count {
-                subtitleItem?.select(options[index], in: mediaGroup)
+            switch choice {
+            case .off:
+                playerItem.select(nil, in: mediaGroup)
+            case let .embedded(index, _):
+                let options = mediaGroup.options
+                if index < options.count {
+                    playerItem.select(options[index], in: mediaGroup)
+                }
             }
+        } catch {
+            // 没有字幕轨道是正常情况，不报错
         }
     }
 

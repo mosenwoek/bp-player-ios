@@ -95,7 +95,7 @@ struct PlayerView: View {
             // 退出播放时恢复系统亮度，避免用户下次解锁一片漆黑
             UIScreen.main.brightness = CGFloat(originalBrightness)
         }
-        .onChange(of: engine.isPlaying) { playing in
+        .onChange(of: engine.isPlaying) { _, playing in
             if playing { scheduleHide() } else { showControls() }
         }
         .sheet(isPresented: $showTracks) {

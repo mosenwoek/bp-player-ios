@@ -33,7 +33,7 @@ struct LibraryView: View {
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
-                .onChange(of: sort) { _ in Task { await reload() } }
+                .onChange(of: sort) { _, _ in Task { await reload() } }
 
                 if loading && items.isEmpty {
                     LazyVGrid(columns: columns, spacing: 14) {
@@ -153,7 +153,7 @@ struct SearchView: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $term, prompt: "搜索媒体库")
             .onSubmit(of: .search) { Task { await run() } }
-            .onChange(of: term) { newValue in
+            .onChange(of: term) { _, newValue in
                 guard newValue.isEmpty else { return }
                 results = []
             }

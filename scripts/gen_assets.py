@@ -3,8 +3,13 @@
 """
 gen_assets.py — 生成 AppIcon 与 AccentColor
 
-用 PIL 画：深色渐变底 + 琥珀色播放键 + 玻璃高光。
-注意：ImageDraw 在 RGBA 上直接画带 alpha 的颜色不会混合，必须分层 alpha_composite。
+按 Xcode 15+ 的「单尺寸」图标规范：只产出一张 1024×1024，
+由 Xcode 自动切分所有尺寸。这样 Assets.xcassets 里不会出现
+"unassigned children" 警告，也不用维护 15 张 PNG。
+
+Pillow 绘图注意事项：
+  ImageDraw 在 RGBA 图上直接画带 alpha 的颜色【不会混合】，
+  必须分层后用 Image.alpha_composite 叠加。
 """
 
 import json
@@ -44,8 +49,6 @@ def radial_glow(size: int, center, radius, color, peak_alpha) -> Image.Image:
 
 def make_icon(size: int = 1024) -> Image.Image:
     img = vertical_gradient(size, BG_TOP, BG_BOTTOM)
-
-    # 暖光
     img = Image.alpha_composite(img, radial_glow(size, (size * 0.5, size * 0.44),
                                                  size * 0.55, ACCENT, 60))
 
@@ -60,7 +63,7 @@ def make_icon(size: int = 1024) -> Image.Image:
                          width=max(1, int(size * 0.0035)))
     img = Image.alpha_composite(img, plate)
 
-    # 播放三角几何（圆角化：用三个圆 + 多边形近似）
+    # 播放三角（顶点画小圆做圆角）
     cx, cy = size * 0.515, size * 0.5
     tri_w = size * 0.255
     tri_h = size * 0.30
@@ -70,56 +73,39 @@ def make_icon(size: int = 1024) -> Image.Image:
     right = left + tri_w
     pts = [(left, top), (right, cy), (left, bottom)]
 
-    # 三角阴影
+    # 阴影
     shadow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shadow)
-    sd.polygon([(pts[0][0] + size * 0.008, pts[0][1] + size * 0.014),
-                (pts[1][0] + size * 0.008, pts[1][1] + size * 0.014),
-                (pts[2][0] + size * 0.008, pts[2][1] + size * 0.014)],
+    off = size * 0.010
+    sd.polygon([(pts[0][0] + off, pts[0][1] + off),
+                (pts[1][0] + off, pts[1][1] + off),
+                (pts[2][0] + off, pts[2][1] + off)],
                fill=(0, 0, 0, 130))
     shadow = shadow.filter(ImageFilter.GaussianBlur(size * 0.018))
     img = Image.alpha_composite(img, shadow)
 
-    # 三角本体：垂直渐变 + 圆角
+    # 三角本体（先画实心 + 顶点圆角）
     tri = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     td = ImageDraw.Draw(tri)
     td.polygon(pts, fill=(*ACCENT, 255))
-    # 圆角：在顶点画圆
-    r = size * 0.018
+    r = size * 0.012
     for (px, py) in pts:
         td.ellipse([px - r, py - r, px + r, py + r], fill=(*ACCENT, 255))
-    # 渐变叠加（用 alpha 蒙版实现）
+
+    # 垂直渐变覆盖，用三角本身做 alpha 蒙版，避免顶点冒尖
     grad = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     gd = ImageDraw.Draw(grad)
     for y in range(int(top) - 4, int(bottom) + 6):
         t = (y - top) / max(1, (bottom - top))
         col = tuple(int(ACCENT[i] + (ACCENT_DARK[i] - ACCENT[i]) * t) for i in range(3))
         gd.line([(0, y), (size, y)], fill=(*col, 255))
-    tri_alpha = tri.split()[3]
-    grad.putalpha(tri_alpha)
+    grad.putalpha(tri.split()[3])
     img = Image.alpha_composite(img, grad)
-
-    # 顶部高光边
-    hi = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    hd = ImageDraw.Draw(hi)
-    hd.line([(pts[0][0], pts[0][1]), (pts[1][0] - size * 0.004, pts[1][1] - size * 0.004)],
-            fill=(255, 246, 214, 150), width=max(2, int(size * 0.006)))
-    hi = hi.filter(ImageFilter.GaussianBlur(size * 0.004))
-    hi_alpha = hi.split()[3]
-    # 只在三角内部生效
-    masked = Image.composite(hi, Image.new("RGBA", (size, size), (0, 0, 0, 0)),
-                             Image.composite(tri_alpha, Image.new("L", (size, size), 0), hi_alpha))
-    img = Image.alpha_composite(img, masked)
 
     return img.convert("RGB")
 
 
-def write_icon(path: pathlib.Path, size: int) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    make_icon(size).save(path, "PNG")
-
-
-def write_colorset(folder: pathlib.Path, name: str, rgb) -> None:
+def write_colorset(folder: pathlib.Path, rgb) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     meta = {
         "colors": [{
@@ -144,44 +130,30 @@ def main() -> None:
     icon_dir = ASSETS / "AppIcon.appiconset"
     icon_dir.mkdir(parents=True, exist_ok=True)
 
-    write_icon(icon_dir / "icon-1024.png", 1024)
+    # 清掉旧的分散尺寸，避免 unassigned children
+    for old in icon_dir.glob("*.png"):
+        old.unlink()
 
-    legacy = [
-        ("icon-20@1x.png", 20), ("icon-20@2x.png", 40), ("icon-20@3x.png", 60),
-        ("icon-29@1x.png", 29), ("icon-29@2x.png", 58), ("icon-29@3x.png", 87),
-        ("icon-40@1x.png", 40), ("icon-40@2x.png", 80), ("icon-40@3x.png", 120),
-        ("icon-60@2x.png", 120), ("icon-60@3x.png", 180),
-        ("icon-76@1x.png", 76), ("icon-76@2x.png", 152),
-        ("icon-83.5@2x.png", 167),
-    ]
-    for name, size in legacy:
-        write_icon(icon_dir / name, size)
+    make_icon(1024).save(icon_dir / "AppIcon-1024.png", "PNG")
 
-    images = [
-        {"filename": "icon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"},
-        {"filename": "icon-20@1x.png", "idiom": "iphone", "scale": "1x", "size": "20x20"},
-        {"filename": "icon-20@2x.png", "idiom": "iphone", "scale": "2x", "size": "20x20"},
-        {"filename": "icon-20@3x.png", "idiom": "iphone", "scale": "3x", "size": "20x20"},
-        {"filename": "icon-29@1x.png", "idiom": "iphone", "scale": "1x", "size": "29x29"},
-        {"filename": "icon-29@2x.png", "idiom": "iphone", "scale": "2x", "size": "29x29"},
-        {"filename": "icon-29@3x.png", "idiom": "iphone", "scale": "3x", "size": "29x29"},
-        {"filename": "icon-40@1x.png", "idiom": "iphone", "scale": "1x", "size": "40x40"},
-        {"filename": "icon-40@2x.png", "idiom": "iphone", "scale": "2x", "size": "40x40"},
-        {"filename": "icon-40@3x.png", "idiom": "iphone", "scale": "3x", "size": "40x40"},
-        {"filename": "icon-60@2x.png", "idiom": "iphone", "scale": "2x", "size": "60x60"},
-        {"filename": "icon-60@3x.png", "idiom": "iphone", "scale": "3x", "size": "60x60"},
-        {"filename": "icon-76@1x.png", "idiom": "ipad", "scale": "1x", "size": "76x76"},
-        {"filename": "icon-76@2x.png", "idiom": "ipad", "scale": "2x", "size": "76x76"},
-        {"filename": "icon-83.5@2x.png", "idiom": "ipad", "scale": "2x", "size": "83.5x83.5"},
-    ]
-    meta = {"images": images, "info": {"author": "xcode", "version": 1}}
+    meta = {
+        "images": [
+            {
+                "filename": "AppIcon-1024.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024",
+            }
+        ],
+        "info": {"author": "xcode", "version": 1},
+    }
     (icon_dir / "Contents.json").write_text(
         json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    write_colorset(ASSETS / "AccentColor.colorset", "AccentColor", ACCENT)
-    write_colorset(ASSETS / "LaunchBackground.colorset", "LaunchBackground", BG_TOP)
+    write_colorset(ASSETS / "AccentColor.colorset", ACCENT)
+    write_colorset(ASSETS / "LaunchBackground.colorset", BG_TOP)
 
-    print("✓ AppIcon / AccentColor / LaunchBackground 生成完毕")
+    print("✓ AppIcon（单尺寸 1024）/ AccentColor / LaunchBackground 生成完毕")
     print(f"  目录: {ASSETS.relative_to(ROOT)}")
 
 

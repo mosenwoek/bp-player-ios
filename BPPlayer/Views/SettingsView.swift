@@ -31,7 +31,7 @@ struct SettingsView: View {
                 // MARK: 动效
                 Section {
                     Toggle("启用动效", isOn: $animated)
-                        .onChange(of: animated) { v in
+                        .onChange(of: animated) { _, v in
                             store.setAnimated(v)
                         }
                     VStack(alignment: .leading, spacing: 8) {
@@ -45,7 +45,7 @@ struct SettingsView: View {
                         Slider(value: $speed, in: 0.5...2.0, step: 0.1) {
                             Text("速度")
                         }
-                        .onChange(of: speed) { v in store.setSpeed(v) }
+                        .onChange(of: speed) { _, v in store.setSpeed(v) }
                     }
                     HStack {
                         Text("卡片尺寸")
@@ -155,7 +155,7 @@ struct TrackSheet: View {
                     ForEach(engine.availableSubtitles(request.subtitleStreams)) { choice in
                         Button {
                             subtitleChoice = choice
-                            engine.selectSubtitle(choice)
+                            Task { await engine.selectSubtitle(choice) }
                         } label: {
                             HStack {
                                 Text(choice.label).font(.system(size: 13))
