@@ -292,7 +292,7 @@ struct BackupExportView: View {
         let payload = BackupPayload(
             servers: servers,
             settings: [
-                "theme": store.theme.rawValue,
+                "theme": store.themePreset.key,
                 "isDay": store.isDay ? "1" : "0",
                 "engine": store.engine.rawValue
             ]

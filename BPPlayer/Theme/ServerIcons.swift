@@ -113,6 +113,27 @@ struct ServerIconPicker: View {
 
     private let columns = [GridItem(.adaptive(minimum: 68, maximum: 84), spacing: 12)]
 
+    @ViewBuilder
+    private func iconTile(_ id: String) -> some View {
+        #if canImport(UIKit)
+        let tile = AnyView(
+            AnimatedServerIcon(id: id)
+                .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        )
+        #else
+        let tile = AnyView(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(theme.card)
+                .frame(width: 64, height: 64)
+        )
+        #endif
+        tile.overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(selected == id ? theme.accent : Color.clear, lineWidth: 2)
+        )
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -143,19 +164,7 @@ struct ServerIconPicker: View {
                             selected = id
                         } label: {
                             VStack(spacing: 5) {
-                                #if canImport(UIKit)
-                                AnimatedServerIcon(id: id)
-                                    .frame(width: 64, height: 64)
-                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                #else
-                                RoundedRectangle(cornerRadius: 14).fill(theme.card)
-                                    .frame(width: 64, height: 64)
-                                #endif
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                            .strokeBorder(selected == id ? theme.accent : .clear,
-                                                          lineWidth: 2)
-                                    )
+                                iconTile(id)
                                 Text(id.suffix(3)).font(.system(size: 8, design: .monospaced))
                                     .foregroundStyle(theme.textMute)
                             }

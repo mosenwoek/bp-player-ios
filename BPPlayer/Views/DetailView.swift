@@ -22,6 +22,7 @@ struct DetailView: View {
     @State private var error: String?
     @State private var playerRequest: PlaybackRequest?
     @State private var route: ItemRoute?
+    @Environment(\.bpTheme) private var theme
     @State private var showFullOverview = false
     @State private var downloading = false
     @State private var downloadMessage: String?
