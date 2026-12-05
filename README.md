@@ -10,6 +10,31 @@
 
 ---
 
+## 构建已验证 ✅
+
+不是"应该能编"，是真的编过了：
+
+```
+run 47531209411 · success · 2m7s
+build-sim.log    ** BUILD SUCCEEDED **   0 error   1 warning
+build-device.log ** BUILD SUCCEEDED **   0 error   1 warning
+
+产物：BPPlayer-unsigned.ipa  1.0 MB
+     Payload/BPPlayer.app/BPPlayer
+     Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
+
+Info.plist
+     CFBundleIdentifier   com.mosenwoek.bpplayer
+     MinimumOSVersion     17.0
+     UIDeviceFamily       1, 2   (iPhone + iPad)
+     UIBackgroundModes    audio
+```
+
+> 唯一剩下的 1 条 warning 是 Xcode 自己的
+> `appintentsmetadataprocessor` 提示，和不使用 AppIntents 的项目无关。
+
+在线构建：https://github.com/mosenwoek/bp-player-ios/actions
+
 ## 先说结论
 
 | 项目 | 状态 |

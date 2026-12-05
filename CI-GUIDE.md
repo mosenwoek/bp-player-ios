@@ -75,6 +75,9 @@ https://github.com/你的用户名/bp-player-ios/actions
 
 ## 第 4 步：下载包
 
+> 已经跑通了，实测 2 分 7 秒，产物 1.0 MB。
+> 直接去 https://github.com/mosenwoek/bp-player-ios/actions 拿就行。
+
 构建成功后，页面底部 **Artifacts** 区域：
 
 | 文件 | 用途 |
@@ -144,6 +147,16 @@ base64 -w 0 YourProfile.mobileprovision > profile.txt
 见 `README.md`。
 
 ---
+
+## 实测踩过的坑（已修复，留档备查）
+
+| 坑 | 现象 | 修法 |
+|---|---|---|
+| `macos-14` 标签 | `The configuration 'macos-14-arm64-us-default' is not supported`，2 秒 cancel | 改 `macos-latest` |
+| `tree_sitter` 依赖 | `ModuleNotFoundError: No module named 'tree_sitter'` | CI 里不跑 `parse_swift.py`，它只是本地自检 |
+| `xcpretty` | macOS runner 未预装 | 改 `grep -E "error:\|BUILD (SUCCEEDED\|FAILED)"` |
+| `base64 --decode -o` | BSD base64 不认 GNU 参数 | 改 `base64 -D -o` |
+| heredoc 缩进 | `<?xml` 前带空格，plist 解析失败 | 改 `plutil -create` 逐条插入 |
 
 ## 常见失败与处理
 
