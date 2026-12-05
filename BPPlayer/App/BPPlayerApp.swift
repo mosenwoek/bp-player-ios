@@ -15,6 +15,9 @@ struct BPPlayerApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(store)
+                .environment(\.bpTheme, store.theme)
+                .environment(\.presetOverride, store.themePreset)
+                .environment(\.dayOverride, store.isDay)
                 .preferredColorScheme(store.isDay ? .light : .dark)
                 .tint(store.theme.accent)
         }
@@ -67,9 +70,7 @@ private struct SplashView: View {
                         .frame(width: 108, height: 108)
                         .scaleEffect(pulse ? 1.12 : 0.94)
                         .blur(radius: 12)
-                    Image(systemName: "play.rectangle.fill")
-                        .font(.system(size: 52, weight: .medium))
-                        .foregroundStyle(store.theme.accent)
+                    LucideGlyph(.circlePlay, size: 52, color: store.theme.accent, lineWidth: 1.6)
                 }
                 Text("BP PLAYER")
                     .font(.system(size: 20, weight: .bold, design: .rounded))

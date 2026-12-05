@@ -21,6 +21,7 @@ struct ServerListView: View {
     @State private var showVault = false
     @State private var showProbeResult = false
     @State private var clipboardHint: ServerClip.Parsed?
+    @State private var pickingIconFor: EmbyServer?
 
     private var serverStoreRef: ServerStore { store.servers }
 
@@ -62,6 +63,11 @@ struct ServerListView: View {
             .sheet(isPresented: $showVault) {
                 VaultView().environmentObject(store)
             }
+            .sheet(item: $pickingIconFor) { server in
+                ServerIconPicker(serverId: server.id) { icon in
+                    ServerIconStorage.store(icon, for: server.id)
+                }
+            }
             .task {
                 clipboardHint = ServerClip.parse(UIPasteboard.general.string ?? "")
             }
@@ -75,7 +81,7 @@ struct ServerListView: View {
             ZStack {
                 Circle().fill(store.theme.accent.opacity(0.14))
                     .frame(width: 76, height: 76).blur(radius: 8)
-                Image(systemName: "server.rack")
+                LucideGlyph(.server, size: 36, color: .orange)
                     .font(.system(size: 34)).foregroundStyle(store.theme.accent)
             }
             Text("BP PLAYER").font(.system(size: 24, weight: .bold, design: .rounded))
@@ -92,13 +98,13 @@ struct ServerListView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Image(systemName: "doc.on.clipboard.fill")
+                    LucideGlyph(.list, size: 15, color: .orange)
                         .foregroundStyle(store.theme.accent)
                     Text("从剪贴板识别到").font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(store.theme.primary)
                     Spacer()
                     Button { clipboardHint = nil } label: {
-                        Image(systemName: "xmark").font(.system(size: 11))
+                        LucideGlyph(.xmark, size: 12, color: .white.opacity(0.5)).font(.system(size: 11))
                             .foregroundStyle(store.theme.secondary)
                     }
                 }
@@ -126,7 +132,7 @@ struct ServerListView: View {
     private var emptyState: some View {
         GlassCard {
             VStack(spacing: 10) {
-                Image(systemName: "antenna.radiowaves.left.and.right")
+                LucideGlyph(.wifi, size: 28, color: .white.opacity(0.5))
                     .font(.system(size: 28, weight: .light))
                     .foregroundStyle(store.theme.secondary)
                 Text("还没有服务器").font(.system(size: 15, weight: .medium))
@@ -181,10 +187,10 @@ struct ServerListView: View {
                 }
                 Spacer()
                 if store.activeServer?.id == server.id {
-                    Image(systemName: "checkmark.circle.fill")
+                    LucideGlyph(.check, size: 18, color: .accentColor)
                         .foregroundStyle(store.theme.accent)
                 } else {
-                    Image(systemName: "chevron.right")
+                    LucideGlyph(.chevronRight, size: 11, color: .white.opacity(0.5))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(store.theme.secondary)
                 }
@@ -214,18 +220,10 @@ struct ServerListView: View {
     }
 
     private func serverIcon(_ server: EmbyServer) -> some View {
-        ZStack {
-            Circle().fill(store.theme.accent.opacity(0.16)).frame(width: 42, height: 42)
-            if let name = server.iconName,
-               let img = ServerIconStorage.load(name) {
-                Image(uiImage: img).resizable().scaledToFill()
-                    .frame(width: 42, height: 42).clipShape(Circle())
-            } else {
-                Text(String(server.displayName.prefix(1)))
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(store.theme.accent)
+        ServerIconView(server: server, size: 42)
+            .onTapGesture {
+                pickingIconFor = server
             }
-        }
     }
 
     // MARK: 底部操作
@@ -233,7 +231,7 @@ struct ServerListView: View {
     private var addButton: some View {
         Button { showAdd = true } label: {
             HStack(spacing: 8) {
-                Image(systemName: "plus.circle.fill")
+                LucideGlyph(.plus, size: 16, color: .orange)
                 Text("添加服务器").font(.system(size: 14, weight: .semibold))
             }
             .frame(maxWidth: .infinity).padding(.vertical, 14)
@@ -251,7 +249,7 @@ struct ServerListView: View {
     private var vaultEntry: some View {
         Button { showVault = true } label: {
             HStack(spacing: 8) {
-                Image(systemName: "lock.fill")
+                LucideGlyph(.lock, size: 13, color: .white)
                 Text(serverStoreRef.vault.hasPassword ? "秘密基地" : "设置秘密基地")
                     .font(.system(size: 13, weight: .medium))
                 Spacer()
@@ -260,7 +258,7 @@ struct ServerListView: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(store.theme.accent)
                 }
-                Image(systemName: "chevron.right").font(.system(size: 10))
+                LucideGlyph(.chevronRight, size: 11, color: .white.opacity(0.5)).font(.system(size: 10))
             }
             .padding(.horizontal, 14).padding(.vertical, 11)
             .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
@@ -277,7 +275,7 @@ struct ServerListView: View {
                 if serverStoreRef.probeRunning {
                     ProgressView().scaleEffect(0.7)
                 } else {
-                    Image(systemName: "wifi")
+                    LucideGlyph(.wifi, size: 14, color: .white.opacity(0.5))
                 }
                 Text(serverStoreRef.probeRunning ? "探测中…" : "探测所有线路")
                     .font(.system(size: 12))
@@ -464,7 +462,7 @@ struct VaultView: View {
 
     private var setupForm: some View {
         VStack(spacing: 14) {
-            Image(systemName: "lock.shield").font(.system(size: 36, weight: .light))
+            LucideGlyph(.lock, size: 34, color: .orange).font(.system(size: 36, weight: .light))
                 .foregroundStyle(store.theme.accent)
             Text("设置一个密码").font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(store.theme.primary)
@@ -501,7 +499,7 @@ struct VaultView: View {
 
     private var unlockForm: some View {
         VStack(spacing: 14) {
-            Image(systemName: "key.fill").font(.system(size: 32, weight: .light))
+            LucideGlyph(.unlock, size: 30, color: .orange).font(.system(size: 32, weight: .light))
                 .foregroundStyle(store.theme.accent)
             Text("输入密码解锁").font(.system(size: 15, weight: .medium))
                 .foregroundStyle(store.theme.primary)
@@ -577,26 +575,3 @@ struct VaultView: View {
 }
 
 // MARK: - 服务器图标存储
-
-enum ServerIconStorage {
-    private static var directory: URL? {
-        guard let docs = FileManager.default.urls(for: .documentDirectory,
-                                                  in: .userDomainMask).first else { return nil }
-        let dir = docs.appendingPathComponent("ServerIcons", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir
-    }
-
-    static func save(_ image: UIImage, for serverId: String) -> String? {
-        guard let dir = directory,
-              let data = image.jpegData(compressionQuality: 0.85) else { return nil }
-        let name = "\(serverId).jpg"
-        try? data.write(to: dir.appendingPathComponent(name))
-        return name
-    }
-
-    static func load(_ name: String) -> UIImage? {
-        guard let dir = directory else { return nil }
-        return UIImage(contentsOfFile: dir.appendingPathComponent(name).path)
-    }
-}

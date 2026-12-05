@@ -58,18 +58,18 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showSettings = true } label: {
-                        Image(systemName: "gearshape.fill").foregroundStyle(store.theme.primary)
+                        LucideGlyph(.settings, size: 18, color: .white).foregroundStyle(store.theme.primary)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 14) {
                         Button { showSearch = true } label: {
-                            Image(systemName: "magnifyingglass").foregroundStyle(store.theme.primary)
+                            LucideGlyph(.search, size: 17, color: .white).foregroundStyle(store.theme.primary)
                         }
                         Button {
                             Task { await store.refresh() }
                         } label: {
-                            Image(systemName: "arrow.clockwise").foregroundStyle(store.theme.primary)
+                            LucideGlyph(.refresh, size: 16, color: .white).foregroundStyle(store.theme.primary)
                         }
                     }
                 }
@@ -421,6 +421,16 @@ struct LibraryChip: View {
         }
     }
 
+    static func glyphFor(_ name: String) -> LucideIcon {
+        switch name {
+        case "film": return .film
+        case "tv": return .tv
+        case "music.note.list": return .music
+        case "square.stack": return .layers
+        default: return .layers
+        }
+    }
+
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             AsyncImage(url: art, transaction: .init(animation: .easeOut(duration: 0.25))) { phase in
@@ -433,7 +443,7 @@ struct LibraryChip: View {
             }
             LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .center, endPoint: .bottom)
             HStack(spacing: 7) {
-                Image(systemName: icon).font(.system(size: 12, weight: .semibold))
+                LucideGlyph(Self.glyphFor(icon), size: 12, color: .white)
                 Text(lib.displayName).font(.system(size: 13, weight: .semibold)).lineLimit(1)
             }
             .foregroundStyle(.white)

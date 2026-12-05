@@ -2,178 +2,225 @@
 //  Theme.swift
 //  BP Player for iOS
 //
-//  液态玻璃材质：对应原版 Glass.java / GlassHw.java 的观感。
-//  iOS 走原生 .ultraThinMaterial + 边缘高光描边，不模拟 Android 的 Skia 渲染。
+//  逐值照搬 Android Theme.java 的四套主题。
+//  所有色值、材质参数（glassBlur/RimStrength/Edge/Bend/Chroma/Tint）都相同。
 //
 
 import SwiftUI
 
-public enum BPTheme: String, CaseIterable, Identifiable, Codable {
+// MARK: - 颜色工具
+
+extension Color {
+    /// 0xAARRGGBB → Color
+    init(argb: UInt32) {
+        let a = Double((argb >> 24) & 0xFF) / 255
+        let r = Double((argb >> 16) & 0xFF) / 255
+        let g = Double((argb >> 8) & 0xFF) / 255
+        let b = Double(argb & 0xFF) / 255
+        self.init(.sRGB, red: r, green: g, blue: b, opacity: a)
+    }
+
+    /// 0xRRGGBB（不透明）
+    init(rgb: UInt32) {
+        self.init(argb: 0xFF000000 | (rgb & 0xFFFFFF))
+    }
+
+    /// 只取 RGB，忽略 alpha
+    var rgbHex: UInt32 {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (UInt32(r * 255) << 16) | (UInt32(g * 255) << 8) | UInt32(b * 255)
+    }
+
+    /// 取 alpha
+    var alphaComponent: Double {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return Double(a)
+    }
+}
+
+#if canImport(UIKit)
+import UIKit
+#endif
+
+// MARK: - 主题预设
+
+public enum ThemePreset: String, CaseIterable, Identifiable, Codable, Sendable {
     case liquid = "液态玻璃"
-    case frosted = "磨砂玻璃"
+    case frost = "磨砂玻璃"
     case monet = "莫奈取色"
     case cinema = "影院暗室"
 
     public var id: String { rawValue }
 
-    public var accent: Color {
+    /// Theme.java 里的 PRESET_* 常量
+    var key: String {
         switch self {
-        case .liquid: return Color(red: 1.0, green: 0.745, blue: 0.263)   // 原版 ACCENT 0xFFFFBE43
-        case .frosted: return Color(red: 0.62, green: 0.78, blue: 1.0)
-        case .monet: return Color(red: 0.55, green: 0.85, blue: 0.78)
-        case .cinema: return Color(red: 0.94, green: 0.38, blue: 0.32)
+        case .liquid: return "liquid"
+        case .frost: return "frost"
+        case .monet: return "monet"
+        case .cinema: return "cinema"
         }
-    }
-
-    public var background: Color {
-        switch self {
-        case .liquid, .frosted: return Color(red: 0.055, green: 0.059, blue: 0.075)
-        case .monet: return Color(red: 0.075, green: 0.078, blue: 0.09)
-        case .cinema: return Color(red: 0.02, green: 0.02, blue: 0.025)
-        }
-    }
-
-    public var primary: Color { Color(red: 0.949, green: 0.961, blue: 0.980) }
-    public var secondary: Color { Color.white.opacity(0.62) }
-
-    public var cardCorner: CGFloat { self == .cinema ? 8 : 20 }
-}
-
-// MARK: - 玻璃卡片
-
-public struct GlassCard<Content: View>: View {
-    public var corner: CGFloat
-    public var content: Content
-    public var padded: Bool
-
-    public init(corner: CGFloat = 20, padded: Bool = true, @ViewBuilder content: () -> Content) {
-        self.corner = corner
-        self.padded = padded
-        self.content = content()
-    }
-
-    public var body: some View {
-        content
-            .padding(padded ? 14 : 0)
-            .background(
-                RoundedRectangle(cornerRadius: corner, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: corner, style: .continuous)
-                            .fill(Color.white.opacity(0.045))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: corner, style: .continuous)
-                            .strokeBorder(
-                                LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.04)],
-                                               startPoint: .topLeading, endPoint: .bottomTrailing),
-                                lineWidth: 0.8)
-                    )
-            )
-            .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
     }
 }
 
-// MARK: - 海报视图（带占位与渐隐）
+// MARK: - 主题（对应 Theme.java）
 
-public struct PosterImage: View {
-    public let url: URL?
-    public var aspect: CGFloat
-    public var corner: CGFloat = 14
+/// 一个主题实例：色板 + 玻璃材质参数。
+/// 字段名与 Theme.java 一一对应，方便日后比对。
+public struct BPTheme: Sendable, Equatable {
 
-    public init(url: URL?, aspect: CGFloat = 2.0 / 3.0, corner: CGFloat = 14) {
-        self.url = url
-        self.aspect = aspect
-        self.corner = corner
-    }
+    public var preset: ThemePreset
+    public var isDay: Bool
 
-    public var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: corner, style: .continuous)
-                .fill(Color.white.opacity(0.07))
-            if let url {
-                AsyncImage(url: url, transaction: .init(animation: .easeOut(duration: 0.22))) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().scaledToFill()
-                            .transition(.opacity)
-                    case .failure:
-                        placeholderIcon
-                    default:
-                        ProgressView().tint(.white.opacity(0.4))
-                    }
-                }
-            } else {
-                placeholderIcon
-            }
-        }
-        .aspectRatio(aspect, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: corner, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.09), lineWidth: 0.7)
-        )
-    }
-
-    private var placeholderIcon: some View {
-        Image(systemName: "film")
-            .font(.system(size: 26, weight: .light))
-            .foregroundStyle(.white.opacity(0.25))
-    }
-}
-
-// MARK: - 进度条细线
-
-public struct ProgressHairline: View {
-    public var value: Double
+    // MARK: 色板（Theme.java 1) 基准影院玻璃色板）
+    public var bg: Color
+    public var bgElev: Color
+    public var surface: Color
+    public var card: Color
+    public var text: Color
+    public var textDim: Color
+    public var textMute: Color
     public var accent: Color
+    public var accentText: Color
+    public var line: Color
 
-    public init(value: Double, accent: Color = .accentColor) {
-        self.value = value
-        self.accent = accent
+    // MARK: 玻璃材质（Theme.java 30~33 行）
+    public var glass: Bool
+    public var glassFrostColor: Bool      // glassFrost > 0.5 视为磨砂
+    public var glassFrost: CGFloat
+    public var glassRim: Bool
+    public var glassRefract: Bool
+    public var glassSpecular: Bool
+    public var glassTint: Color
+    public var glassBlur: CGFloat
+    public var glassRadius: CGFloat
+    public var glassOpacity: CGFloat
+    public var glassRimStrength: CGFloat
+    public var glassEdge: CGFloat
+    public var glassBend: CGFloat
+    public var glassChroma: CGFloat
+
+    // MARK: 构造（对应 Theme(day, preset, ctx)）
+
+    public init(preset: ThemePreset, isDay: Bool) {
+        self.preset = preset
+        self.isDay = isDay
+
+        // 1) 基准色板
+        bg        = Color(argb: isDay ? 0xFFF4F2EE : 0xFF0D0E12)
+        bgElev    = Color(argb: isDay ? 0xFFFAF8F4 : 0xFF16181E)
+        surface   = bgElev
+        card      = Color(argb: isDay ? 0xFFFFFFFF : 0xFF1F222A)
+        text      = Color(argb: isDay ? 0xFF1B1C20 : 0xFFF3F5FA)
+        textDim   = Color(argb: isDay ? 0xFF5A564C : 0xFFCBD0DB)
+        textMute  = Color(argb: isDay ? 0xFF7D786C : 0xFF8C92A3)
+        accent    = Color(argb: isDay ? 0xFFFFBE43 : 0xFF99A3FF)
+        accentText = Color(argb: isDay ? 0xFF755000 : 0xFF99A3FF)
+        line      = Color(argb: isDay ? 0x225A564C : 0x224E5466)
+
+        // 2) 默认玻璃参数
+        glass = true
+        glassRim = true
+        glassRefract = true
+        glassSpecular = true
+        glassTint = Color(argb: 0x10EEF5FF)
+        glassBlur = 0.18
+        glassRadius = 31
+        glassOpacity = 1
+        glassRimStrength = 0.78
+        glassEdge = 0.14
+        glassBend = 0.72
+        glassChroma = 0.18
+        glassFrost = 0
+        glassFrostColor = false
+
+        // 3) 按预设覆盖（与 Theme.java 完全一致）
+        switch preset {
+        case .liquid:
+            break
+
+        case .frost:
+            glassFrost = 0.90
+            glassBlur = 0.48
+            glassRefract = false
+            glassSpecular = false
+            glassRimStrength = 0.45
+            glassTint = Color(argb: isDay ? 0x36FFFFFF : 0x361B1F2A)
+            glassFrostColor = true
+
+        case .monet:
+            // Theme.applyMonet：Android 12+ 用系统取色，iOS 没有对应 API，
+            // 用同色系的固定种子值，观感一致
+            accent = Color(argb: isDay ? 0xFF4F6B94 : 0xFFAEC6FF)
+            bg = Color(argb: isDay ? 0xFFF2F4F8 : 0xFF11141B)
+            surface = Color(argb: isDay ? 0xFFFFFFFF : 0xFF1C212C)
+            bgElev = surface
+            card = Color(argb: isDay ? 0xFFE5EAF2 : 0xFF232936)
+            accentText = accent
+            glassRim = false
+            glassTint = Color(argb: isDay ? 0xE6FFFFFF : 0xE6E5EAF2)
+
+        case .cinema:
+            bg        = Color(argb: isDay ? 0xFFEFECE6 : 0xFF08090C)
+            bgElev    = Color(argb: isDay ? 0xFFF7F4EE : 0xFF121318)
+            surface   = bgElev
+            card      = Color(argb: isDay ? 0xFFFFFFFF : 0xFF191B22)
+            accent    = Color(argb: isDay ? 0xFFD97724 : 0xFFE8B04B)
+            accentText = Color(argb: isDay ? 0xFF8C460A : 0xFFE8B04B)
+            glassFrost = 0.18
+            glassBlur = 0.24
+            glassRimStrength = 0.55
+            glassChroma = 0.08
+            glassTint = Color(argb: isDay ? 0x16FFF4E2 : 0x1415171E)
+        }
     }
 
-    public var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.16))
-                Capsule().fill(accent)
-                    .frame(width: max(0, geo.size.width * min(1, max(0, value))))
-            }
-        }
-        .frame(height: 3)
+    // MARK: 派生尺寸（原版散布在 UiStyle / Glass 里）
+
+    /// 玻璃圆角上限（Glass.roundedRadius）
+    public func roundedRadius(_ requested: CGFloat, width: CGFloat, height: CGFloat) -> CGFloat {
+        let maxR = min(width, height) * 0.5
+        return min(requested, maxR)
+    }
+
+    /// 磨砂孔径（Glass.frostAperturePx）
+    public func frostAperturePx(minSide: CGFloat, density: CGFloat) -> CGFloat {
+        let ratio = min(max(minSide * 0.16, 8 * density), 26 * density)
+        return ratio
+    }
+
+    /// 边缘带宽（Glass.bounded(glassEdge, 0.04, 0.30)）
+    public func edgeBand(minSide: CGFloat, density: CGFloat) -> CGFloat {
+        let b = min(max(glassEdge, 0.04), 0.30) * minSide
+        return min(max(b, 2.5 * density), minSide * 0.42)
+    }
+
+    // MARK: 两张固定变体（Theme.get / select）
+    public static func current(_ preset: ThemePreset, day: Bool) -> BPTheme {
+        BPTheme(preset: preset, isDay: day)
     }
 }
 
-// MARK: - 区块标题
+// MARK: - 环境注入
 
-public struct SectionHeader: View {
-    public let title: String
-    public var subtitle: String? = nil
-    public var action: (() -> Void)? = nil
-    public var actionLabel: String = "全部"
+private struct BPThemeKey: EnvironmentKey {
+    static let defaultValue = BPTheme(preset: .liquid, isDay: false)
+}
 
-    public init(_ title: String, subtitle: String? = nil,
-                action: (() -> Void)? = nil, actionLabel: String = "全部") {
-        self.title = title
-        self.subtitle = subtitle
-        self.action = action
-        self.actionLabel = actionLabel
+public extension EnvironmentValues {
+    var bpTheme: BPTheme {
+        get { self[BPThemeKey.self] }
+        set { self[BPThemeKey.self] = newValue }
     }
+}
 
-    public var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title).font(.system(size: 20, weight: .semibold))
-            if let subtitle {
-                Text(subtitle).font(.system(size: 12)).foregroundStyle(.secondary)
-            }
-            Spacer()
-            if let action {
-                Button(actionLabel, action: action)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.horizontal, 18)
-    }
+// MARK: - 兼容旧代码的便捷访问
+
+public extension BPTheme {
+    var background: Color { bg }
+    var primary: Color { text }
+    var secondary: Color { textDim }
+    var cardCorner: CGFloat { preset == .cinema ? 8 : 20 }
 }

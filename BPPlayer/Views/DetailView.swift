@@ -123,7 +123,7 @@ struct DetailView: View {
                 Task { await play(item) }
             } label: {
                 HStack(spacing: 9) {
-                    Image(systemName: item.progress > 0.01 ? "play.fill" : "play.fill")
+                    LucideGlyph(.play, size: 15, color: .black.opacity(0.85))
                     Text(item.progress > 0.01 ? "继续播放 · \(timeString(item.resumeSeconds))" : "播放")
                         .font(.system(size: 16, weight: .semibold))
                 }
@@ -192,10 +192,21 @@ struct DetailView: View {
         .padding(.top, 16)
     }
 
+    /// 旧代码传的是 SF Symbol 名，这里映射到 Lucide
+    static func glyphFor(_ name: String) -> LucideIcon {
+        switch name {
+        case "checkmark.circle": return .check
+        case "heart.fill", "heart": return .heart
+        case "arrow.down.circle": return .download
+        case "list.bullet": return .list
+        default: return .info
+        }
+    }
+
     private func secondaryButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: 12, weight: .medium))
+                LucideGlyph(Self.glyphFor(icon), size: 12, color: theme.text)
                 Text(label).font(.system(size: 12, weight: .medium))
             }
             .frame(maxWidth: .infinity)
@@ -276,7 +287,7 @@ struct DetailView: View {
                                 }
                             }
                             Spacer()
-                            Image(systemName: "play.circle.fill")
+                            LucideGlyph(.play, size: 20, color: .orange)
                                 .font(.system(size: 20))
                                 .foregroundStyle(store.theme.accent.opacity(0.85))
                         }

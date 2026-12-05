@@ -33,10 +33,28 @@ def collect_sources() -> list[str]:
     return files
 
 
+def collect_metal() -> list[str]:
+    """Metal shader 要单独编译进 default.metallib，不能当普通资源。"""
+    src_root = ROOT / APP_NAME
+    return [str(p.relative_to(ROOT)) for p in sorted(src_root.rglob("*.metal"))]
+
+
+def collect_resources() -> list[str]:
+    """非代码资源目录：AndroidAssets（图标/词典/shader 源文件）与 Assets.xcassets。"""
+    root = ROOT / APP_NAME / "Resources"
+    out = []
+    android = root / "AndroidAssets"
+    if android.exists():
+        out.append(str(android.relative_to(ROOT)))
+    return out
+
+
 def main() -> None:
     sources = collect_sources()
     if not sources:
         raise SystemExit("没有找到 Swift 文件")
+    metals = collect_metal()
+    resources = collect_resources()
 
     assets_rel = f"{APP_NAME}/Resources/Assets.xcassets"
     info_rel = f"{APP_NAME}/Resources/Info.plist"
@@ -62,20 +80,24 @@ def main() -> None:
     assets_ref_id = uid("assetsRef")
     info_ref_id = uid("infoRef")
     build_assets_id = uid("buildAssets")
+    build_android_id = uid("buildAndroidAssets")
+    android_ref_id = uid("androidRef")
 
     # ---- 文件引用 ----------------------------------------------------------
     file_refs = []
     build_files = []
     groups = {}
 
-    for path in sources:
+    for path in sources + metals:
         name = os.path.basename(path)
+        is_metal = path.endswith(".metal")
         ref_id = uid("fileref", path)
         build_id = uid("buildfile", path)
         group_key = os.path.dirname(path)
+        file_type = "sourcecode.metal" if is_metal else "sourcecode.swift"
         file_refs.append(
             f'\t\t{ref_id} /* {name} */ = {{isa = PBXFileReference; '
-            f'lastKnownFileType = sourcecode.swift; path = {name}; sourceTree = "<group>"; }};'
+            f'lastKnownFileType = {file_type}; path = {name}; sourceTree = "<group>"; }};'
         )
         build_files.append(
             f'\t\t{build_id} /* {name} in Sources */ = {{isa = PBXBuildFile; '
@@ -113,11 +135,13 @@ def main() -> None:
 /* Begin PBXBuildFile section */
 {chr(10).join(build_files)}
 		{build_assets_id} /* Assets.xcassets in Resources */ = {{isa = PBXBuildFile; fileRef = {assets_ref_id} /* Assets.xcassets */; }};
+		{build_android_id} /* AndroidAssets in Resources */ = {{isa = PBXBuildFile; fileRef = {android_ref_id} /* AndroidAssets */; }};
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		{product_ref_id} /* {APP_NAME}.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = {APP_NAME}.app; sourceTree = BUILT_PRODUCTS_DIR; }};
 		{assets_ref_id} /* Assets.xcassets */ = {{isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; }};
+		{android_ref_id} /* AndroidAssets */ = {{isa = PBXFileReference; lastKnownFileType = folder; path = AndroidAssets; sourceTree = "<group>"; }};
 		{info_ref_id} /* Info.plist */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; }};
 {chr(10).join(file_refs)}
 /* End PBXFileReference section */
@@ -162,6 +186,7 @@ def main() -> None:
 			isa = PBXGroup;
 			children = (
 				{assets_ref_id} /* Assets.xcassets */,
+				{android_ref_id} /* AndroidAssets */,
 				{info_ref_id} /* Info.plist */,
 			);
 			path = Resources;
@@ -228,6 +253,7 @@ def main() -> None:
 			buildActionMask = 2147483647;
 			files = (
 				{build_assets_id} /* Assets.xcassets in Resources */,
+				{build_android_id} /* AndroidAssets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
@@ -321,6 +347,7 @@ def main() -> None:
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				OTHER_LDFLAGS = "-lz";
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID};
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -355,6 +382,7 @@ def main() -> None:
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				OTHER_LDFLAGS = "-lz";
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID};
 				PRODUCT_NAME = "$(TARGET_NAME)";

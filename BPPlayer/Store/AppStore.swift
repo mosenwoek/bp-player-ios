@@ -47,9 +47,13 @@ public final class AppStore: ObservableObject {
     @Published public private(set) var loadError: String?
     @Published public private(set) var lastRefresh = Date.distantPast
 
-    @Published public var theme: BPTheme = .liquid {
-        didSet { defaults.set(theme.rawValue, forKey: Key.theme) }
+    /// 主题预设（原版 Theme.java 的 liquid/frost/monet/cinema）
+    @Published public var themePreset: ThemePreset = .liquid {
+        didSet { defaults.set(themePreset.key, forKey: Key.theme) }
     }
+
+    /// 当前完整主题（色板 + 玻璃参数）
+    public var theme: BPTheme { BPTheme(preset: themePreset, isDay: isDay) }
     @Published public var isDay: Bool = false {
         didSet { defaults.set(isDay, forKey: Key.isDay) }
     }
@@ -65,7 +69,9 @@ public final class AppStore: ObservableObject {
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.servers = ServerStore(defaults: defaults)
-        theme = BPTheme(rawValue: defaults.string(forKey: Key.theme) ?? "") ?? .liquid
+        themePreset = ThemePreset.allCases.first {
+            $0.key == (defaults.string(forKey: Key.theme) ?? "")
+        } ?? .liquid
         isDay = defaults.bool(forKey: Key.isDay)
         MotionStyle.shared.animated = defaults.object(forKey: Key.animated) as? Bool ?? true
         MotionStyle.shared.animationSpeed = CGFloat(defaults.object(forKey: Key.speed) as? Double ?? 1.0)

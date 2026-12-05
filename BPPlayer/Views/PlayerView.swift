@@ -188,7 +188,7 @@ struct PlayerView: View {
 
     private var gestureHUD: some View {
         VStack(spacing: 6) {
-            Image(systemName: hudIcon).font(.system(size: 24, weight: .light))
+            LucideGlyph(hudGlyph, size: 24, color: .white, lineWidth: 1.8)
             Text(hudText).font(.system(size: 12, weight: .semibold, design: .monospaced))
         }
         .foregroundStyle(.white).padding(.horizontal, 18).padding(.vertical, 12)
@@ -196,12 +196,12 @@ struct PlayerView: View {
         .allowsHitTesting(false)
     }
 
-    private var hudIcon: String {
+    private var hudGlyph: LucideIcon {
         switch gestureMode {
-        case .brightness: return "sun.max.fill"
-        case .volume: return gestureValue > 0.01 ? "speaker.wave.2.fill" : "speaker.slash.fill"
-        case .seek: return "timer"
-        case .none: return ""
+        case .brightness: return .sunMedium
+        case .volume: return gestureValue > 0.01 ? .volume2 : .volumeX
+        case .seek: return .timer
+        case .none: return .info
         }
     }
 
@@ -232,7 +232,7 @@ struct PlayerView: View {
     private var topBar: some View {
         HStack(spacing: 12) {
             Button { dismiss() } label: {
-                Image(systemName: "chevron.down")
+                LucideGlyph(.chevronDown, size: 15, color: .white)
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(.white).frame(width: 32, height: 32)
                     .background(.black.opacity(0.3), in: Circle())
@@ -254,16 +254,16 @@ struct PlayerView: View {
             }
             Spacer()
             Button { showEngineMenu = true } label: {
-                Image(systemName: "cpu").foregroundStyle(.white)
+                LucideGlyph(.cpu, size: 15, color: .white).foregroundStyle(.white)
                     .frame(width: 32, height: 32).background(.black.opacity(0.3), in: Circle())
             }
             Button { showDanmakuPicker = true } label: {
-                Image(systemName: store.danmakuPrefs.enabled ? "text.bubble.fill" : "text.bubble")
-                    .foregroundStyle(store.danmakuPrefs.enabled ? store.theme.accent : .white)
+                LucideGlyph(.subtitles, size: 15,
+                            color: store.danmakuPrefs.enabled ? store.theme.accent : .white)
                     .frame(width: 32, height: 32).background(.black.opacity(0.3), in: Circle())
             }
             Button { showTracks = true } label: {
-                Image(systemName: "captions.bubble").foregroundStyle(.white)
+                LucideGlyph(.subtitles, size: 15, color: .white).foregroundStyle(.white)
                     .frame(width: 32, height: 32).background(.black.opacity(0.3), in: Circle())
             }
         }
@@ -279,7 +279,7 @@ struct PlayerView: View {
     private var centerControls: some View {
         HStack(spacing: 44) {
             Button { Task { await session.skip(-10) } } label: {
-                Image(systemName: "gobackward.10")
+                LucideGlyph(.skipBack10, size: 28, color: .white.opacity(0.9))
                     .font(.system(size: 28)).foregroundStyle(.white.opacity(0.9))
             }
             Button { session.toggle() } label: {
@@ -288,14 +288,14 @@ struct PlayerView: View {
                     if session.isBuffering {
                         ProgressView().tint(.white)
                     } else {
-                        Image(systemName: session.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 26, weight: .semibold)).foregroundStyle(.white)
+                        LucideGlyph(session.isPlaying ? .pause : .play,
+                                    size: 26, color: .white, lineWidth: 2.2)
                             .offset(x: session.isPlaying ? 0 : 2)
                     }
                 }
             }
             Button { Task { await session.skip(10) } } label: {
-                Image(systemName: "goforward.10")
+                LucideGlyph(.skipForward10, size: 28, color: .white.opacity(0.9))
                     .font(.system(size: 28)).foregroundStyle(.white.opacity(0.9))
             }
         }
@@ -315,17 +315,16 @@ struct PlayerView: View {
                 Button {
                     store.danmakuPrefs.enabled.toggle()
                 } label: {
-                    Image(systemName: store.danmakuPrefs.enabled ? "text.bubble.fill" : "text.bubble")
-                        .font(.system(size: 13))
-                        .foregroundStyle(store.danmakuPrefs.enabled ? store.theme.accent : .white.opacity(0.7))
+                    LucideGlyph(.subtitles, size: 13,
+                                color: store.danmakuPrefs.enabled ? store.theme.accent : .white.opacity(0.7))
                 }
                 if let ep = session.matchedEpisode {
                     Text(ep.displayTitle).font(.system(size: 9))
                         .foregroundStyle(.white.opacity(0.5)).lineLimit(1)
                 }
                 Spacer()
-                Image(systemName: session.volume > 0.01 ? "speaker.wave.1" : "speaker.slash")
-                    .font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
+                LucideGlyph(session.volume > 0.01 ? .volume2 : .volumeX,
+                            size: 11, color: .white.opacity(0.6))
             }
         }
         .padding(.horizontal, 16)
@@ -378,7 +377,7 @@ struct PlayerView: View {
 
     private func errorOverlay(_ msg: String) -> some View {
         VStack(spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            LucideGlyph(.info, size: 26, color: .orange)
                 .font(.system(size: 28)).foregroundStyle(.orange)
             Text("播放失败").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
             Text(msg).font(.system(size: 11)).foregroundStyle(.white.opacity(0.7))

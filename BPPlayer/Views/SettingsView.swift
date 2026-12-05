@@ -67,8 +67,8 @@ struct SettingsView: View {
 
     private var appearanceSection: some View {
         Section("外观") {
-            Picker("主题风格", selection: $store.theme) {
-                ForEach(BPTheme.allCases) { Text($0.rawValue).tag($0) }
+            Picker("主题风格", selection: $store.themePreset) {
+                ForEach(ThemePreset.allCases) { Text($0.rawValue).tag($0) }
             }
             Toggle("亮色模式", isOn: $store.isDay)
                 .tint(store.theme.accent)
@@ -113,7 +113,7 @@ struct SettingsView: View {
                         }
                         Spacer()
                         if store.engine == k {
-                            Image(systemName: "checkmark").foregroundStyle(store.theme.accent)
+                            LucideGlyph(.check, size: 13, color: .accentColor).foregroundStyle(store.theme.accent)
                         }
                     }
                 }
@@ -402,8 +402,8 @@ struct RestoreView: View {
     private func apply(_ payload: BackupPayload) {
         store.servers.replaceAll(with: payload.servers)
         if let theme = payload.settings["theme"],
-           let t = BPTheme(rawValue: theme) {
-            store.theme = t
+           let t = ThemePreset.allCases.first(where: { $0.key == theme || $0.rawValue == theme }) {
+            store.themePreset = t
         }
         if let day = payload.settings["isDay"] {
             store.isDay = (day == "1")

@@ -37,7 +37,7 @@ struct TrackSheet: View {
                                     }
                                     Spacer()
                                     if session.selectedAudio == track.id {
-                                        Image(systemName: "checkmark").foregroundStyle(accent)
+                                        LucideGlyph(.check, size: 13, color: .accentColor).foregroundStyle(accent)
                                     }
                                 }
                             }
@@ -54,7 +54,7 @@ struct TrackSheet: View {
                             Text("关闭字幕").font(.system(size: 13))
                             Spacer()
                             if session.selectedSubtitle == nil {
-                                Image(systemName: "checkmark").foregroundStyle(accent)
+                                LucideGlyph(.check, size: 13, color: .accentColor).foregroundStyle(accent)
                             }
                         }
                     }
@@ -73,7 +73,7 @@ struct TrackSheet: View {
                                 }
                                 Spacer()
                                 if session.selectedSubtitle == track.id {
-                                    Image(systemName: "checkmark").foregroundStyle(accent)
+                                    LucideGlyph(.check, size: 13, color: .accentColor).foregroundStyle(accent)
                                 }
                             }
                         }
@@ -107,7 +107,7 @@ struct TrackSheet: View {
                                 }
                                 Spacer()
                                 if session.kind == k {
-                                    Image(systemName: "checkmark").foregroundStyle(accent)
+                                    LucideGlyph(.check, size: 13, color: .accentColor).foregroundStyle(accent)
                                 }
                             }
                         }
@@ -184,7 +184,7 @@ struct DanmakuPickerView: View {
                             Task { await search() }
                         } label: {
                             if searching { ProgressView().scaleEffect(0.7) }
-                            else { Image(systemName: "magnifyingglass") }
+                            else { LucideGlyph(.search, size: 17, color: .white) }
                         }
                         .disabled(searching || keyword.isEmpty)
                     }
@@ -322,7 +322,7 @@ struct DanmakuSourcesView: View {
                                 .fill(stateColor(src.state))
                                 .frame(width: 7, height: 7)
                             if store.danmakuSources.activeId == src.id {
-                                Image(systemName: "checkmark")
+                                LucideGlyph(.check, size: 13, color: .accentColor)
                                     .foregroundStyle(store.theme.accent)
                             }
                         }
