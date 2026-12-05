@@ -32,13 +32,10 @@ struct RootView: View {
         ZStack {
             store.theme.background.ignoresSafeArea()
 
-            if store.isLoggedIn {
-                MainShell()
-                    .transition(.opacity)
-            } else {
-                ServerListView()
-                    .transition(.opacity)
-            }
+            // 底部导航常驻：未登录也进 MainShell，
+            // 服务器标签就是登录/添加页（与 Android MainActivity 一致）
+            MainShell()
+                .transition(.opacity)
 
             if showSplash {
                 SplashView()

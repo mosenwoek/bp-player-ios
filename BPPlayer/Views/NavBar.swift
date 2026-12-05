@@ -20,8 +20,7 @@ public enum NavTab: Int, CaseIterable, Identifiable, Hashable {
     case home = 0
     case watch = 1
     case servers = 2
-    case search = 3
-    case settings = 4
+    case settings = 3
 
     public var id: Int { rawValue }
 
@@ -30,7 +29,6 @@ public enum NavTab: Int, CaseIterable, Identifiable, Hashable {
         case .home: return .house
         case .watch: return .circlePlay
         case .servers: return .server
-        case .search: return .search
         case .settings: return .settings
         }
     }
@@ -40,7 +38,6 @@ public enum NavTab: Int, CaseIterable, Identifiable, Hashable {
         case .home: return "首页"
         case .watch: return "观看"
         case .servers: return "服务器"
-        case .search: return "搜索"
         case .settings: return "设置"
         }
     }
