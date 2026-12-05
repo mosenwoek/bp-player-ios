@@ -377,52 +377,6 @@ private func serversFromGenericJSON(_ root: [String: Any], source: String) throw
 }
 
 // MARK: - AES 辅助
-
-enum AESCBCCrypto {
-    /// AES-CBC + PKCS7
-    static func decrypt(_ data: Data, key: Data, iv: Data) throws -> Data {
-        var out = Data(count: data.count + kCCBlockSizeAES128)
-        var outLen = 0
-        let status = out.withUnsafeMutableBytes { outBuf in
-            data.withUnsafeBytes { dataBuf in
-                key.withUnsafeBytes { keyBuf in
-                    iv.withUnsafeBytes { ivBuf in
-                        CCCrypt(CCOperation(kCCDecrypt), CCAlgorithm(kCCAlgorithmAES128),
-                                CCOptions(kCCOptionPKCS7Padding),
-                                keyBuf.baseAddress, key.count,
-                                ivBuf.baseAddress,
-                                dataBuf.baseAddress, data.count,
-                                outBuf.baseAddress, out.count, &outLen)
-                    }
-                }
-            }
-        }
-        guard status == kCCSuccess else { throw BackupError.malformed("AES-CBC 解密失败：\(status)") }
-        return out.prefix(outLen)
-    }
-
-    static func encrypt(_ data: Data, key: Data, iv: Data) throws -> Data {
-        var out = Data(count: data.count + kCCBlockSizeAES128)
-        var outLen = 0
-        let status = out.withUnsafeMutableBytes { outBuf in
-            data.withUnsafeBytes { dataBuf in
-                key.withUnsafeBytes { keyBuf in
-                    iv.withUnsafeBytes { ivBuf in
-                        CCCrypt(CCOperation(kCCEncrypt), CCAlgorithm(kCCAlgorithmAES128),
-                                CCOptions(kCCOptionPKCS7Padding),
-                                keyBuf.baseAddress, key.count,
-                                ivBuf.baseAddress,
-                                dataBuf.baseAddress, data.count,
-                                outBuf.baseAddress, out.count, &outLen)
-                    }
-                }
-            }
-        }
-        guard status == kCCSuccess else { throw BackupError.malformed("AES-CBC 加密失败：\(status)") }
-        return out.prefix(outLen)
-    }
-}
-
 // MARK: - 简单 zip 读取（用于第三方备份）
 
 enum ZipReader {

@@ -12,6 +12,7 @@
 		58D6A422892541B75AF091E7 /* ServerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC85605693978C1B9F350B74 /* ServerModel.swift */; };
 		28BBD16618EA512A9E2ECE9B /* DanmakuRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320A974C7EA407F2836A58AE /* DanmakuRenderer.swift */; };
 		5BE6F718AA57B0F281E70C91 /* MotionKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3C29D2356F915753797D64 /* MotionKit.swift */; };
+		48111DE2236C16E3AC84D3BC /* AESCBC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2861235017256DD554B58FCE /* AESCBC.swift */; };
 		31485AD13FD3B9D37DF82352 /* AesGcmBlobCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A107DAACD69755DF7577EF3 /* AesGcmBlobCrypto.swift */; };
 		1132249D471D87103BC3995A /* DanmakuAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE6CBF46EC172DB60D00147 /* DanmakuAPI.swift */; };
 		F7D97FBCEC0B47DFB0E8158B /* EmbyClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9071C3FCA93F96A149337DFB /* EmbyClient.swift */; };
@@ -44,6 +45,7 @@
 		FC85605693978C1B9F350B74 /* ServerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerModel.swift; sourceTree = "<group>"; };
 		320A974C7EA407F2836A58AE /* DanmakuRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuRenderer.swift; sourceTree = "<group>"; };
 		6B3C29D2356F915753797D64 /* MotionKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionKit.swift; sourceTree = "<group>"; };
+		2861235017256DD554B58FCE /* AESCBC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AESCBC.swift; sourceTree = "<group>"; };
 		7A107DAACD69755DF7577EF3 /* AesGcmBlobCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AesGcmBlobCrypto.swift; sourceTree = "<group>"; };
 		6EE6CBF46EC172DB60D00147 /* DanmakuAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuAPI.swift; sourceTree = "<group>"; };
 		9071C3FCA93F96A149337DFB /* EmbyClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbyClient.swift; sourceTree = "<group>"; };
@@ -146,6 +148,7 @@
 		F12D4C818D631286695135A9 /* Net */ = {
 			isa = PBXGroup;
 			children = (
+				2861235017256DD554B58FCE /* AESCBC.swift */,
 				7A107DAACD69755DF7577EF3 /* AesGcmBlobCrypto.swift */,
 				6EE6CBF46EC172DB60D00147 /* DanmakuAPI.swift */,
 				9071C3FCA93F96A149337DFB /* EmbyClient.swift */,
@@ -266,6 +269,7 @@
 				58D6A422892541B75AF091E7 /* ServerModel.swift in Sources */,
 				28BBD16618EA512A9E2ECE9B /* DanmakuRenderer.swift in Sources */,
 				5BE6F718AA57B0F281E70C91 /* MotionKit.swift in Sources */,
+				48111DE2236C16E3AC84D3BC /* AESCBC.swift in Sources */,
 				31485AD13FD3B9D37DF82352 /* AesGcmBlobCrypto.swift in Sources */,
 				1132249D471D87103BC3995A /* DanmakuAPI.swift in Sources */,
 				F7D97FBCEC0B47DFB0E8158B /* EmbyClient.swift in Sources */,
@@ -290,8 +294,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-
 
 /* Begin XCBuildConfiguration section */
 		2055E4E1A3BD7FEEF0ABAC5F /* Debug */ = {
