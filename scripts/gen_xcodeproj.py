@@ -88,19 +88,34 @@ def main() -> None:
     build_files = []
     groups = {}
 
-    for path in sources + metals:
+    for path in sources:
         name = os.path.basename(path)
-        is_metal = path.endswith(".metal")
         ref_id = uid("fileref", path)
         build_id = uid("buildfile", path)
         group_key = os.path.dirname(path)
-        file_type = "sourcecode.metal" if is_metal else "sourcecode.swift"
         file_refs.append(
             f'\t\t{ref_id} /* {name} */ = {{isa = PBXFileReference; '
-            f'lastKnownFileType = {file_type}; path = {name}; sourceTree = "<group>"; }};'
+            f'lastKnownFileType = sourcecode.swift; path = {name}; sourceTree = "<group>"; }};'
         )
         build_files.append(
             f'\t\t{build_id} /* {name} in Sources */ = {{isa = PBXBuildFile; '
+            f'fileRef = {ref_id} /* {name} */; }};'
+        )
+        groups.setdefault(group_key, []).append((ref_id, name))
+
+    # .metal 走 Resources 阶段：Xcode 会用资源处理规则编译成 default.metallib
+    metal_build_entries = []
+    for path in metals:
+        name = os.path.basename(path)
+        ref_id = uid("fileref", path)
+        build_id = uid("buildfile", path)
+        group_key = os.path.dirname(path)
+        file_refs.append(
+            f'\t\t{ref_id} /* {name} */ = {{isa = PBXFileReference; '
+            f'lastKnownFileType = sourcecode.metal; path = {name}; sourceTree = "<group>"; }};'
+        )
+        metal_build_entries.append(
+            f'\t\t{build_id} /* {name} in Resources */ = {{isa = PBXBuildFile; '
             f'fileRef = {ref_id} /* {name} */; }};'
         )
         groups.setdefault(group_key, []).append((ref_id, name))
@@ -136,6 +151,7 @@ def main() -> None:
 {chr(10).join(build_files)}
 		{build_assets_id} /* Assets.xcassets in Resources */ = {{isa = PBXBuildFile; fileRef = {assets_ref_id} /* Assets.xcassets */; }};
 		{build_android_id} /* AndroidAssets in Resources */ = {{isa = PBXBuildFile; fileRef = {android_ref_id} /* AndroidAssets */; }};
+{chr(10).join(metal_build_entries)}
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -254,6 +270,7 @@ def main() -> None:
 			files = (
 				{build_assets_id} /* Assets.xcassets in Resources */,
 				{build_android_id} /* AndroidAssets in Resources */,
+{chr(10).join(f'				{uid("buildfile", m)} /* {os.path.basename(m)} in Resources */,' for m in metals)}
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};

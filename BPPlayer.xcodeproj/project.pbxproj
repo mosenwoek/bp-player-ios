@@ -38,9 +38,9 @@
 		4D1CC5586F03961C32A55FC4 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2ABA2EB04C4F06E1B87EF72 /* PlayerView.swift */; };
 		CB8802B2372A05C24B3CC671 /* ServerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD71DEE51CA6F5160127E7E0 /* ServerListView.swift */; };
 		0A3F84BDFF8C204BD8A74AA8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F83339D962D2D3484D94CD1 /* SettingsView.swift */; };
-		71F41D343E1330A415230EF6 /* LiquidGlass.metal in Sources */ = {isa = PBXBuildFile; fileRef = B007A4E00D2A8F3B62979612 /* LiquidGlass.metal */; };
 		F62928A95683C252DA91C864 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 86BE5228102BBE430BCEEA46 /* Assets.xcassets */; };
 		0ADB492E51AEEB94B0498AD1 /* AndroidAssets in Resources */ = {isa = PBXBuildFile; fileRef = 316884891A53A8948EE5049B /* AndroidAssets */; };
+		71F41D343E1330A415230EF6 /* LiquidGlass.metal in Resources */ = {isa = PBXBuildFile; fileRef = B007A4E00D2A8F3B62979612 /* LiquidGlass.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -276,6 +276,7 @@
 			files = (
 				F62928A95683C252DA91C864 /* Assets.xcassets in Resources */,
 				0ADB492E51AEEB94B0498AD1 /* AndroidAssets in Resources */,
+				71F41D343E1330A415230EF6 /* LiquidGlass.metal in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
