@@ -133,24 +133,6 @@ public struct SettingsRow<Trailing: View>: View {
     }
 }
 
-// 无 trailing 的便捷构造：右侧显示一段值文本
-public extension SettingsRow where Trailing == Text {
-    init(icon: LucideIcon? = nil,
-         iconColor: Color? = nil,
-         title: String,
-         subtitle: String? = nil,
-         value: String = "",
-         showsChevron: Bool = false,
-         action: (() -> Void)? = nil) {
-        self.init(icon: icon, iconColor: iconColor, title: title,
-                  subtitle: subtitle, showsChevron: showsChevron, action: action) {
-            Text(value)
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
 // 完全为空右侧的构造
 public extension SettingsRow where Trailing == EmptyView {
     init(icon: LucideIcon? = nil,

@@ -233,25 +233,42 @@ struct SettingsView: View {
 
     private var aboutSection: some View {
         SettingsSection("关于") {
-            SettingsRow(title: "版本", value: "1.1.0 (iOS)")
-            SettingsDivider(inset: 0)
-            SettingsRow(title: "内核",
-                        value: MPVBackend.isSupported ? "AVPlayer + libmpv" : "AVPlayer")
-            SettingsDivider(inset: 0)
-            SettingsRow(title: "来源", value: "mosenwoek/bp-player")
-            if let s = store.activeServer {
-                SettingsDivider(inset: 0)
-                SettingsRow(title: "当前服务器", value: s.displayName)
-                SettingsDivider(inset: 0)
-                SettingsRow(title: "线路", value: "\(s.activeLineIndex + 1)/\(s.lines.count)")
+            SettingsRow(title: "版本") {
+                aboutValue("1.1.0 (iOS)")
             }
             SettingsDivider(inset: 0)
-            SettingsRow(title: "退出登录") { EmptyView() }
-                .onTapGesture {
-                    store.signOut()
-                    dismiss()
+            SettingsRow(title: "内核") {
+                aboutValue(MPVBackend.isSupported ? "AVPlayer + libmpv" : "AVPlayer")
+            }
+            SettingsDivider(inset: 0)
+            SettingsRow(title: "来源") {
+                aboutValue("mosenwoek/bp-player")
+            }
+            if let s = store.activeServer {
+                SettingsDivider(inset: 0)
+                SettingsRow(title: "当前服务器") {
+                    aboutValue(s.displayName)
                 }
+                SettingsDivider(inset: 0)
+                SettingsRow(title: "线路") {
+                    aboutValue("\(s.activeLineIndex + 1)/\(s.lines.count)")
+                }
+            }
+            SettingsDivider(inset: 0)
+            SettingsRow(title: "退出登录") {
+                aboutValue("", color: .red.opacity(0.8))
+            }
+            .onTapGesture {
+                store.signOut()
+                dismiss()
+            }
         }
+    }
+
+    private func aboutValue(_ text: String, color: Color? = nil) -> some View {
+        Text(text)
+            .font(.system(size: 12))
+            .foregroundStyle(color ?? store.theme.textDim)
     }
 }
 
