@@ -104,14 +104,19 @@ struct LibraryView: View {
     }
 }
 
-// MARK: - 搜索
+// MARK: - 搜索（跨服务器聚合）
 
 struct SearchView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var term = ""
-    @State private var results: [EmbyItem] = []
+    struct SearchGroup: Identifiable {
+        var id: String { server.id }
+        let server: EmbyServer
+        let items: [EmbyItem]
+    }
+    @State private var groups: [SearchGroup] = []
     @State private var searching = false
     @State private var route: ItemRoute?
 
@@ -120,42 +125,72 @@ struct SearchView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 14) {
-                    ForEach(results) { item in
-                        Button { route = ItemRoute(item.id) } label: {
-                            VStack(alignment: .leading, spacing: 5) {
-                                PosterImage(url: store.posterURL(item, width: 300), aspect: 2.0 / 3.0, corner: 12)
-                                Text(item.displayName)
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(store.theme.primary)
-                                    .lineLimit(1)
+                // 聚合结果：按服务器分组
+                ForEach(groups) { group in
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 6) {
+                            Circle().fill(store.theme.accent.opacity(0.7))
+                                .frame(width: 5, height: 5)
+                            Text(group.server.displayName)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(store.theme.secondary)
+                            Text("\(group.items.count)")
+                                .font(.system(size: 10))
+                                .foregroundStyle(store.theme.secondary.opacity(0.6))
+                        }
+                        .padding(.horizontal, 14)
+
+                        LazyVGrid(columns: columns, spacing: 12) {
+                            ForEach(group.items) { item in
+                                Button {
+                                    route = ItemRoute(item.id)
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        PosterImage(url: store.posterURL(item, width: 300),
+                                                    aspect: 2.0 / 3.0, corner: 10)
+                                        Text(item.displayName)
+                                            .font(.system(size: 11, weight: .medium))
+                                            .foregroundStyle(store.theme.primary)
+                                            .lineLimit(1)
+                                        if let y = item.productionYear {
+                                            Text(String(y)).font(.system(size: 9))
+                                                .foregroundStyle(store.theme.secondary)
+                                        }
+                                    }
+                                }
+                                .buttonStyle(PressableButtonStyle())
                             }
                         }
-                        .buttonStyle(PressableButtonStyle())
+                        .padding(.horizontal, 14)
                     }
+                    .padding(.vertical, 10)
                 }
-                .padding(16)
 
-                if results.isEmpty && !searching {
-                    // ContentUnavailableView 的标题参数是 LocalizedStringKey，
-                    // 三元表达式会退化成 String，因此这里用 Text 包装的重载。
+                if groups.isEmpty && !searching && !term.isEmpty {
                     ContentUnavailableView {
-                        Label(term.isEmpty ? "输入关键词搜索" : "没有结果",
-                              systemImage: "magnifyingglass")
+                        Label("没有结果", systemImage: "magnifyingglass")
                     } description: {
-                        Text(term.isEmpty ? "影片 / 剧集 / 专辑" : "换个词试试")
+                        Text("换个关键词试试")
                     }
-                    .padding(.top, 50)
+                    .padding(.top, 60)
+                }
+
+                if groups.isEmpty && term.isEmpty {
+                    ContentUnavailableView {
+                        Label("搜索所有服务器", systemImage: "magnifyingglass")
+                    } description: {
+                        Text("输入影片 / 剧集名称，会并行查询所有服务器")
+                    }
+                    .padding(.top, 60)
                 }
             }
             .background(store.theme.background.ignoresSafeArea())
             .navigationTitle("搜索")
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $term, prompt: "搜索媒体库")
+            .searchable(text: $term, prompt: "影片 / 剧集 / 专辑")
             .onSubmit(of: .search) { Task { await run() } }
             .onChange(of: term) { _, newValue in
-                guard newValue.isEmpty else { return }
-                results = []
+                if newValue.isEmpty { groups = [] }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -170,7 +205,8 @@ struct SearchView: View {
 
     private func run() async {
         searching = true
-        results = await store.search(term)
+        let raw = await store.servers.aggregateSearch(term)
+        groups = raw.map { SearchGroup(server: $0.server, items: $0.items) }
         searching = false
     }
 }

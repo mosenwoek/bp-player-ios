@@ -16,21 +16,28 @@ public final class AppStore: ObservableObject {
     // MARK: 持久化 key
 
     private enum Key {
-        static let servers = "bp.servers"
-        static let activeServer = "bp.activeServer"
         static let theme = "bp.theme"
         static let isDay = "bp.isDay"
         static let animated = "bp.animated"
         static let speed = "bp.speed"
-        static let player = "bp.player"
+        static let engine = "bp.engine"
+        static let danmaku = "bp.danmaku.enabled"
     }
 
     private let defaults: UserDefaults
 
-    // MARK: 发布状态
+    // MARK: 子 Store
 
-    @Published public private(set) var servers: [SavedServer] = []
-    @Published public private(set) var activeServerId: String?
+    /// 服务器 / 多线路 / 秘密基地
+    public let servers: ServerStore
+    /// 弹幕偏好
+    public let danmakuPrefs = DanmakuPrefs()
+    /// 弹幕源
+    public let danmakuSources = DanmakuSources()
+    /// WebDAV 配置
+    public let webdav = WebDavStore()
+
+    // MARK: 发布状态
 
     @Published public private(set) var views: [EmbyItem] = []
     @Published public private(set) var resume: [EmbyItem] = []
@@ -50,126 +57,72 @@ public final class AppStore: ObservableObject {
     @Published public var isPlaying: Bool = false
     @Published public var nowPlaying: EmbyItem?
 
-    /// 播放内核：iOS 只有 AVPlayer（系统硬解），这里保留开关位便于后续接 libmpv
-    public enum Engine: String, CaseIterable, Identifiable {
-        case avplayer = "系统播放器"
-        case mpv = "libmpv（未集成）"
-        public var id: String { rawValue }
+    /// 播放内核：AVPlayer（系统）或 libmpv（MPVKit）
+    @Published public var engine: PlaybackBackendKind = .avplayer {
+        didSet { defaults.set(engine.rawValue, forKey: Key.engine) }
     }
-    @Published public var engine: Engine = .avplayer
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        self.servers = ServerStore(defaults: defaults)
         theme = BPTheme(rawValue: defaults.string(forKey: Key.theme) ?? "") ?? .liquid
         isDay = defaults.bool(forKey: Key.isDay)
         MotionStyle.shared.animated = defaults.object(forKey: Key.animated) as? Bool ?? true
         MotionStyle.shared.animationSpeed = CGFloat(defaults.object(forKey: Key.speed) as? Double ?? 1.0)
-        loadServers()
+
+        let savedEngine = defaults.string(forKey: Key.engine)
+            .flatMap { PlaybackBackendKind(rawValue: $0) } ?? .avplayer
+        // 选了 mpv 但当前构建没集成，退回 avplayer
+        engine = savedEngine.isAvailable ? savedEngine : .avplayer
+
+        danmakuPrefs.setDefaultsIfNeeded()
     }
 
-    // MARK: - 服务器管理
+    // MARK: - 服务器管理（转发到 ServerStore）
 
-    public var activeServer: SavedServer? {
-        guard let activeServerId else { return servers.first }
-        return servers.first { $0.id == activeServerId } ?? servers.first
-    }
+    public var activeServer: EmbyServer? { servers.active }
+    public var client: EmbyClient? { servers.client }
+    public var currentUser: EmbyUser? { servers.currentUser }
+    public var userId: String? { servers.userId }
+    public var isLoggedIn: Bool { servers.isLoggedIn }
 
-    /// 客户端必须缓存：每个 EmbyClient 都持有一个 URLSession，
-    /// 而视图每次渲染都会调用 posterURL()，不缓存会疯狂创建 session。
-    private var cachedClient: EmbyClient?
-    private var cachedClientKey: String?
-
-    public var client: EmbyClient? {
-        guard let s = activeServer else { return nil }
-        let key = "\(s.id)|\(s.host)|\(s.token)"
-        if let cached = cachedClient, cachedClientKey == key { return cached }
-        guard let url = URL(string: s.host) else { return nil }
-        let fresh = EmbyClient(baseURL: url, token: s.token)
-        cachedClient = fresh
-        cachedClientKey = key
-        return fresh
-    }
-
-    private func invalidateClient() {
-        cachedClient = nil
-        cachedClientKey = nil
-    }
-
-    public var currentUser: EmbyUser? { activeServer?.user }
-    public var userId: String? { activeServer?.user?.id }
-
-    public var isLoggedIn: Bool { activeServer != nil }
-
-    private func loadServers() {
-        guard let data = defaults.data(forKey: Key.servers) else { return }
-        servers = (try? JSONDecoder().decode([SavedServer].self, from: data)) ?? []
-        activeServerId = defaults.string(forKey: Key.activeServer)
-    }
-
-    private func persistServers() {
-        if let data = try? JSONEncoder().encode(servers) {
-            defaults.set(data, forKey: Key.servers)
-        }
-        defaults.set(activeServerId, forKey: Key.activeServer)
-    }
-
-    /// 添加服务器并登录。成功后立刻拉一次首页数据。
-    public func addServer(host: String, username: String, password: String,
-                          alias: String? = nil) async throws -> SavedServer {
-        let url = try await EmbyClient.normalizeHost(host)
-        let probe = EmbyClient(baseURL: url)
-        let info = try await probe.systemInfo()
-        let auth = try await probe.authenticate(username: username, password: password)
-
-        let saved = SavedServer(
-            id: auth.serverId ?? info.id ?? UUID().uuidString,
-            name: alias ?? info.serverName ?? url.host ?? "Emby",
-            host: url.absoluteString,
-            user: auth.user,
-            token: auth.accessToken,
-            lastUsed: Date(),
-            deviceId: DeviceIdentity.current.deviceId,
-            isPrimaryLine: true
-        )
-        if let idx = servers.firstIndex(where: { $0.id == saved.id }) {
-            servers[idx] = saved
-        } else {
-            servers.append(saved)
-        }
-        invalidateClient()
-        activeServerId = saved.id
-        persistServers()
+    /// 添加服务器并登录。hosts 每条一行，多条自动成为备用线路。
+    public func addServer(hosts: [String], username: String, password: String,
+                          alias: String? = nil) async throws -> EmbyServer {
+        let server = try await servers.addServer(hosts: hosts, username: username,
+                                                 password: password, alias: alias)
         await refresh()
-        return saved
+        return server
+    }
+
+    /// 单地址的便捷入口
+    public func addServer(host: String, username: String, password: String,
+                          alias: String? = nil) async throws -> EmbyServer {
+        try await addServer(hosts: [host], username: username,
+                            password: password, alias: alias)
     }
 
     public func selectServer(_ id: String) {
-        guard servers.contains(where: { $0.id == id }) else { return }
-        invalidateClient()
-        activeServerId = id
-        if let idx = servers.firstIndex(where: { $0.id == id }) {
-            servers[idx].lastUsed = Date()
-        }
-        persistServers()
+        servers.select(id)
         Task { await refresh() }
     }
 
     public func removeServer(_ id: String) {
-        invalidateClient()
-        servers.removeAll { $0.id == id }
-        if activeServerId == id { activeServerId = servers.first?.id }
-        persistServers()
-        if activeServer == nil {
-            views = []; resume = []; latest = []
-        }
+        servers.remove(id)
+        if !servers.isLoggedIn { views = []; resume = []; latest = [] }
     }
 
     public func signOut() {
-        invalidateClient()
-        servers.removeAll()
-        activeServerId = nil
+        servers.signOut()
         views = []; resume = []; latest = []
-        persistServers()
+    }
+
+    /// 播放失败时尝试换线路重连
+    public func failoverCurrentServer() async -> Bool {
+        guard let active = servers.active else { return false }
+        guard servers.failover(serverId: active.id) else { return false }
+        await refresh()
+        return true
     }
 
     // MARK: - 首页数据

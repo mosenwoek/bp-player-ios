@@ -23,6 +23,8 @@ struct DetailView: View {
     @State private var playerRequest: PlaybackRequest?
     @State private var route: ItemRoute?
     @State private var showFullOverview = false
+    @State private var downloading = false
+    @State private var downloadMessage: String?
 
     var body: some View {
         ScrollView {
@@ -145,10 +147,10 @@ struct DetailView: View {
                                 label: "收藏") {
                     Task { await store.toggleFavorite(item) }
                 }
-                if item.isSeries {
-                    secondaryButton(icon: "list.bullet", label: "选集") {}
-                        .opacity(0.45)
+                secondaryButton(icon: "arrow.down.circle", label: downloading ? "下载中" : "下载") {
+                    Task { await download(item) }
                 }
+                .disabled(downloading)
             }
 
             // 多版本选择（对应原版 MediaSource 预选）
@@ -424,6 +426,25 @@ struct DetailView: View {
 
     private func loadEpisodes(seriesId: String, seasonId: String) async {
         episodes = await store.episodes(seriesId: seriesId, seasonId: seasonId)
+    }
+
+    private func download(_ target: EmbyItem) async {
+        guard let server = store.activeServer,
+              let uid = store.userId else { return }
+        downloading = true
+        defer { downloading = false }
+
+        // 下载优先拿直连地址（转码流不适合离线保存）
+        guard let req = await store.makePlaybackRequest(for: target, startAt: 0) else {
+            downloadMessage = "无法获取下载地址"
+            return
+        }
+        if req.isTranscoded {
+            downloadMessage = "该片需要服务器转码，下载的是转码流"
+        }
+        _ = DownloadEngine.shared.enqueue(serverId: server.id, item: target,
+                                          url: req.url, subtitles: [])
+        downloadMessage = "已加入下载队列"
     }
 
     private func play(_ target: EmbyItem) async {

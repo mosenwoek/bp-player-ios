@@ -9,18 +9,31 @@
 /* Begin PBXBuildFile section */
 		E335F6135CAE5F4C6F4B63E3 /* BPPlayerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA4C657A644EBC5CF9EDF8D0 /* BPPlayerApp.swift */; };
 		EE4D3B01790D0731D1574E42 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99881BBB4A3E55D182609FBD /* Models.swift */; };
+		58D6A422892541B75AF091E7 /* ServerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC85605693978C1B9F350B74 /* ServerModel.swift */; };
+		28BBD16618EA512A9E2ECE9B /* DanmakuRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320A974C7EA407F2836A58AE /* DanmakuRenderer.swift */; };
 		5BE6F718AA57B0F281E70C91 /* MotionKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3C29D2356F915753797D64 /* MotionKit.swift */; };
+		31485AD13FD3B9D37DF82352 /* AesGcmBlobCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A107DAACD69755DF7577EF3 /* AesGcmBlobCrypto.swift */; };
+		1132249D471D87103BC3995A /* DanmakuAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE6CBF46EC172DB60D00147 /* DanmakuAPI.swift */; };
 		F7D97FBCEC0B47DFB0E8158B /* EmbyClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9071C3FCA93F96A149337DFB /* EmbyClient.swift */; };
+		57915D0B72EFB5574DD9B048 /* Trakt.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC56F2D36C42E7C45A35668F /* Trakt.swift */; };
+		8281E9A7645E4254031249A3 /* WebDav.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8CF91BCFA596EBB5B9D2DC /* WebDav.swift */; };
 		0739E3FE38D5C6653C8E1FF9 /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFD49BF5830D6E60A8B7D8A0 /* AppStore.swift */; };
+		1228596CE7F1BBBF36A4630F /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A5F88386E48472EEC44DDC /* Backup.swift */; };
+		9A2B9DD470FCCA5CE3CCFE01 /* DownloadEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52BA7314DD2358CC8429F44D /* DownloadEngine.swift */; };
+		52938AACF6DFEDA03DC2F1BE /* MPVBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = D08B5BD396CF6339EA9F7478 /* MPVBackend.swift */; };
 		22129B3CFDD2140E177916D4 /* PlaybackEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82C9F02FAC571D5F07D953E2 /* PlaybackEngine.swift */; };
+		BFB3FCF4A5C9BDE3B68B8615 /* PlayerSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BE4C0963C7B0307682E87F0 /* PlayerSession.swift */; };
+		4644CBE33380DF98CE2D7F9B /* ServerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26C165AF5A9A98677FA8017A /* ServerStore.swift */; };
 		05B757A5F2B2E5594016ED99 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13326A1103DD11612FDE1986 /* Theme.swift */; };
 		1215A43012B0C47D45E524B0 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A2BDFFB6EC9CF9F03FA637 /* DetailView.swift */; };
 		8CF988F70B41F8ACDCF798AC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1493374C4EA10E60908BD3C3 /* HomeView.swift */; };
 		A0A0F47A0FD9BC787C8495D0 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3744CA8A3011ED8E6BAC59E2 /* LibraryView.swift */; };
+		243C63E902CBA52700C1DEB7 /* PlayerPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF52CD147F042CD358255BAF /* PlayerPanels.swift */; };
 		4D1CC5586F03961C32A55FC4 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2ABA2EB04C4F06E1B87EF72 /* PlayerView.swift */; };
 		CB8802B2372A05C24B3CC671 /* ServerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD71DEE51CA6F5160127E7E0 /* ServerListView.swift */; };
 		0A3F84BDFF8C204BD8A74AA8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F83339D962D2D3484D94CD1 /* SettingsView.swift */; };
 		F62928A95683C252DA91C864 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 86BE5228102BBE430BCEEA46 /* Assets.xcassets */; };
+		B7DED3DA5D83F32914EB1B18 /* MPVKit in Frameworks */ = {isa = PBXBuildFile; productRef = 86A709ACB572314EA6CAB4B6 /* MPVKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,14 +42,26 @@
 		CA7ED66FD8C434131FE91984 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA4C657A644EBC5CF9EDF8D0 /* BPPlayerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BPPlayerApp.swift; sourceTree = "<group>"; };
 		99881BBB4A3E55D182609FBD /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		FC85605693978C1B9F350B74 /* ServerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerModel.swift; sourceTree = "<group>"; };
+		320A974C7EA407F2836A58AE /* DanmakuRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuRenderer.swift; sourceTree = "<group>"; };
 		6B3C29D2356F915753797D64 /* MotionKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionKit.swift; sourceTree = "<group>"; };
+		7A107DAACD69755DF7577EF3 /* AesGcmBlobCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AesGcmBlobCrypto.swift; sourceTree = "<group>"; };
+		6EE6CBF46EC172DB60D00147 /* DanmakuAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuAPI.swift; sourceTree = "<group>"; };
 		9071C3FCA93F96A149337DFB /* EmbyClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbyClient.swift; sourceTree = "<group>"; };
+		EC56F2D36C42E7C45A35668F /* Trakt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trakt.swift; sourceTree = "<group>"; };
+		AF8CF91BCFA596EBB5B9D2DC /* WebDav.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDav.swift; sourceTree = "<group>"; };
 		AFD49BF5830D6E60A8B7D8A0 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
+		25A5F88386E48472EEC44DDC /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
+		52BA7314DD2358CC8429F44D /* DownloadEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadEngine.swift; sourceTree = "<group>"; };
+		D08B5BD396CF6339EA9F7478 /* MPVBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MPVBackend.swift; sourceTree = "<group>"; };
 		82C9F02FAC571D5F07D953E2 /* PlaybackEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackEngine.swift; sourceTree = "<group>"; };
+		5BE4C0963C7B0307682E87F0 /* PlayerSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerSession.swift; sourceTree = "<group>"; };
+		26C165AF5A9A98677FA8017A /* ServerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerStore.swift; sourceTree = "<group>"; };
 		13326A1103DD11612FDE1986 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		94A2BDFFB6EC9CF9F03FA637 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		1493374C4EA10E60908BD3C3 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		3744CA8A3011ED8E6BAC59E2 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		CF52CD147F042CD358255BAF /* PlayerPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerPanels.swift; sourceTree = "<group>"; };
 		F2ABA2EB04C4F06E1B87EF72 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		FD71DEE51CA6F5160127E7E0 /* ServerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerListView.swift; sourceTree = "<group>"; };
 		5F83339D962D2D3484D94CD1 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -47,6 +72,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B7DED3DA5D83F32914EB1B18 /* MPVKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -105,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				99881BBB4A3E55D182609FBD /* Models.swift */,
+				FC85605693978C1B9F350B74 /* ServerModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -112,6 +139,7 @@
 		FC866FEDD6F263A908F9D850 /* Motion */ = {
 			isa = PBXGroup;
 			children = (
+				320A974C7EA407F2836A58AE /* DanmakuRenderer.swift */,
 				6B3C29D2356F915753797D64 /* MotionKit.swift */,
 			);
 			path = Motion;
@@ -120,7 +148,11 @@
 		F12D4C818D631286695135A9 /* Net */ = {
 			isa = PBXGroup;
 			children = (
+				7A107DAACD69755DF7577EF3 /* AesGcmBlobCrypto.swift */,
+				6EE6CBF46EC172DB60D00147 /* DanmakuAPI.swift */,
 				9071C3FCA93F96A149337DFB /* EmbyClient.swift */,
+				EC56F2D36C42E7C45A35668F /* Trakt.swift */,
+				AF8CF91BCFA596EBB5B9D2DC /* WebDav.swift */,
 			);
 			path = Net;
 			sourceTree = "<group>";
@@ -129,7 +161,12 @@
 			isa = PBXGroup;
 			children = (
 				AFD49BF5830D6E60A8B7D8A0 /* AppStore.swift */,
+				25A5F88386E48472EEC44DDC /* Backup.swift */,
+				52BA7314DD2358CC8429F44D /* DownloadEngine.swift */,
+				D08B5BD396CF6339EA9F7478 /* MPVBackend.swift */,
 				82C9F02FAC571D5F07D953E2 /* PlaybackEngine.swift */,
+				5BE4C0963C7B0307682E87F0 /* PlayerSession.swift */,
+				26C165AF5A9A98677FA8017A /* ServerStore.swift */,
 			);
 			path = Store;
 			sourceTree = "<group>";
@@ -148,6 +185,7 @@
 				94A2BDFFB6EC9CF9F03FA637 /* DetailView.swift */,
 				1493374C4EA10E60908BD3C3 /* HomeView.swift */,
 				3744CA8A3011ED8E6BAC59E2 /* LibraryView.swift */,
+				CF52CD147F042CD358255BAF /* PlayerPanels.swift */,
 				F2ABA2EB04C4F06E1B87EF72 /* PlayerView.swift */,
 				FD71DEE51CA6F5160127E7E0 /* ServerListView.swift */,
 				5F83339D962D2D3484D94CD1 /* SettingsView.swift */,
@@ -201,6 +239,9 @@
 			);
 			mainGroup = E50290A24C49A459B43487C5;
 			productRefGroup = 328EC33DF3954DC9B83FA285 /* Products */;
+			packageReferences = (
+				DC5BEAA825CB66ED6964F0AE /* XCRemoteSwiftPackageReference "MPVKit" */,
+			);
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -227,14 +268,26 @@
 			files = (
 				E335F6135CAE5F4C6F4B63E3 /* BPPlayerApp.swift in Sources */,
 				EE4D3B01790D0731D1574E42 /* Models.swift in Sources */,
+				58D6A422892541B75AF091E7 /* ServerModel.swift in Sources */,
+				28BBD16618EA512A9E2ECE9B /* DanmakuRenderer.swift in Sources */,
 				5BE6F718AA57B0F281E70C91 /* MotionKit.swift in Sources */,
+				31485AD13FD3B9D37DF82352 /* AesGcmBlobCrypto.swift in Sources */,
+				1132249D471D87103BC3995A /* DanmakuAPI.swift in Sources */,
 				F7D97FBCEC0B47DFB0E8158B /* EmbyClient.swift in Sources */,
+				57915D0B72EFB5574DD9B048 /* Trakt.swift in Sources */,
+				8281E9A7645E4254031249A3 /* WebDav.swift in Sources */,
 				0739E3FE38D5C6653C8E1FF9 /* AppStore.swift in Sources */,
+				1228596CE7F1BBBF36A4630F /* Backup.swift in Sources */,
+				9A2B9DD470FCCA5CE3CCFE01 /* DownloadEngine.swift in Sources */,
+				52938AACF6DFEDA03DC2F1BE /* MPVBackend.swift in Sources */,
 				22129B3CFDD2140E177916D4 /* PlaybackEngine.swift in Sources */,
+				BFB3FCF4A5C9BDE3B68B8615 /* PlayerSession.swift in Sources */,
+				4644CBE33380DF98CE2D7F9B /* ServerStore.swift in Sources */,
 				05B757A5F2B2E5594016ED99 /* Theme.swift in Sources */,
 				1215A43012B0C47D45E524B0 /* DetailView.swift in Sources */,
 				8CF988F70B41F8ACDCF798AC /* HomeView.swift in Sources */,
 				A0A0F47A0FD9BC787C8495D0 /* LibraryView.swift in Sources */,
+				243C63E902CBA52700C1DEB7 /* PlayerPanels.swift in Sources */,
 				4D1CC5586F03961C32A55FC4 /* PlayerView.swift in Sources */,
 				CB8802B2372A05C24B3CC671 /* ServerListView.swift in Sources */,
 				0A3F84BDFF8C204BD8A74AA8 /* SettingsView.swift in Sources */,
@@ -242,6 +295,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		DC5BEAA825CB66ED6964F0AE /* XCRemoteSwiftPackageReference "MPVKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/mpvkit/MPVKit.git";
+			requirement = {
+				kind = exactVersion;
+				version = "1.1.0-n9.0.2";
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		86A709ACB572314EA6CAB4B6 /* MPVKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DC5BEAA825CB66ED6964F0AE /* XCRemoteSwiftPackageReference "MPVKit" */;
+			productName = MPVKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin XCBuildConfiguration section */
 		2055E4E1A3BD7FEEF0ABAC5F /* Debug */ = {
@@ -269,7 +341,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited) ENABLE_MPV";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;

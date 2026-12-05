@@ -381,24 +381,6 @@ public struct ItemRoute: Identifiable, Hashable, Sendable {
     public init(_ id: String) { self.id = id }
 }
 
-// MARK: - 已保存的服务器
-
-public struct SavedServer: Identifiable, Codable, Hashable {
-    public var id: String
-    public var name: String
-    public var host: String
-    public var user: EmbyUser?
-    public var token: String
-    public var lastUsed: Date
-    public var deviceId: String
-    public var isPrimaryLine: Bool
-
-    public var displayHost: String {
-        host.replacingOccurrences(of: "https://", with: "")
-            .replacingOccurrences(of: "http://", with: "")
-    }
-}
-
 // MARK: - 解码工具
 
 public extension JSONDecoder {

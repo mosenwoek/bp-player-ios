@@ -15,7 +15,10 @@ import UIKit
 #endif
 
 @MainActor
-public final class PlaybackEngine: NSObject, ObservableObject {
+public final class AVPlayerBackend: NSObject, PlaybackBackend, ObservableObject {
+
+    public var kind: PlaybackBackendKind { .avplayer }
+    public var view: AnyView? { nil }   // AVPlayerLayer 由 PlayerSurface 单独承载
 
     // MARK: 发布状态
 
@@ -311,5 +314,48 @@ public extension CMTime {
         let s = seconds
         guard s.isFinite, s >= 0 else { return "--:--" }
         return timeString(s)
+    }
+}
+
+
+// MARK: - PlaybackBackend 协议适配
+
+/// 把已有的 PlaybackRequest 加载路径包成协议要求的签名。
+extension AVPlayerBackend {
+
+    public func load(url: URL, startAt: Double) async {
+        // 直接用 URL 构造一个最小请求，轨道信息由 PlayerSession 另外填
+        let placeholder = EmbyItem(id: url.absoluteString, name: nil)
+        let request = PlaybackRequest(url: url, item: placeholder, startSeconds: startAt,
+                                      sessionId: nil, mediaSourceId: nil, isTranscoded: false,
+                                      audioStreams: [], subtitleStreams: [])
+        await load(request, client: EmbyClient(baseURL: url.deletingLastPathComponent()),
+                   userId: "")
+    }
+
+    public func setRate(_ rate: Float) {
+        self.rate = rate
+    }
+
+    public func setVolume(_ volume: Float) {
+        self.volume = volume
+    }
+
+    public func audioTracks() -> [MPTrack] { [] }
+
+    public func selectAudio(_ index: Int) {}
+
+    public func subtitleTracks() -> [MPTrack] {
+        // AVPlayer 的内嵌字幕轨道转换为统一模型
+        guard let item = subtitleItem?.asset,
+              let group = item.mediaSelectionGroup(for: .legible) else { return [] }
+        return group.options.enumerated().map { pair in
+            let (idx, option) = pair
+            MPTrack(id: idx, label: option.displayName, language: option.languageTag)
+        }
+    }
+
+    public func addExternalSubtitle(_ url: URL) {
+        // AVPlayer 不支持运行时加外挂字幕，需走自绘层（后续版本）
     }
 }
