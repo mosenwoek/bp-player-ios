@@ -355,10 +355,10 @@ extension AVPlayerBackend {
         // AVPlayer 的内嵌字幕轨道转换为统一模型
         guard let item = subtitleItem?.asset,
               let group = item.mediaSelectionGroup(forMediaCharacteristic: .legible) else { return [] }
-        return group.options.enumerated().map { pair in
+        return group.options.enumerated().map { pair -> MPTrack in
             let (idx, option) = pair
-            MPTrack(id: idx, label: option.displayName,
-                        language: option.extendedLanguageTag ?? option.locale?.identifier)
+            return MPTrack(id: idx, label: option.displayName,
+                           language: option.extendedLanguageTag ?? option.locale?.identifier)
         }
     }
 
