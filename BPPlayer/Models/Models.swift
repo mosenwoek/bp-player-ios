@@ -32,7 +32,7 @@ public func timeString(_ seconds: Double) -> String {
 
 // MARK: - 用户与认证
 
-public struct EmbyUser: Codable, Identifiable, Hashable {
+public struct EmbyUser: Codable, Identifiable, Hashable, Sendable {
     public var id: String
     public var name: String?
     public var serverId: String?
@@ -40,7 +40,7 @@ public struct EmbyUser: Codable, Identifiable, Hashable {
     public var hasPassword: Bool?
     public var policy: Policy?
 
-    public struct Policy: Codable, Hashable {
+    public struct Policy: Codable, Hashable, Sendable {
         public var isAdministrator: Bool?
         public var isDisabled: Bool?
     }
@@ -57,7 +57,7 @@ public struct EmbyUser: Codable, Identifiable, Hashable {
     public var displayName: String { name ?? "未命名用户" }
 }
 
-public struct AuthResult: Codable {
+public struct AuthResult: Codable, Sendable {
     public var user: EmbyUser
     public var accessToken: String
     public var serverId: String?
@@ -71,7 +71,7 @@ public struct AuthResult: Codable {
 
 // MARK: - 媒体条目
 
-public struct EmbyItem: Codable, Identifiable, Hashable {
+public struct EmbyItem: Codable, Identifiable, Hashable, Sendable {
     public var id: String
     public var name: String?
     public var sortName: String?
@@ -101,7 +101,7 @@ public struct EmbyItem: Codable, Identifiable, Hashable {
     public var childCount: Int?
     public var recursiveItemCount: Int?
 
-    public struct UserData: Codable, Hashable {
+    public struct UserData: Codable, Hashable, Sendable {
         public var playbackPositionTicks: Int64?
         public var playCount: Int?
         public var isFavorite: Bool?
@@ -204,7 +204,7 @@ public struct EmbyItem: Codable, Identifiable, Hashable {
     }
 }
 
-public struct Person: Codable, Hashable, Identifiable {
+public struct Person: Codable, Hashable, Identifiable, Sendable {
     public var id: String
     public var name: String?
     public var role: String?
@@ -224,7 +224,7 @@ public struct Person: Codable, Hashable, Identifiable {
 
 // MARK: - 播放源
 
-public struct MediaSource: Codable, Identifiable, Hashable {
+public struct MediaSource: Codable, Identifiable, Hashable, Sendable {
     public var id: String
     public var name: String?
     public var container: String?
@@ -272,7 +272,7 @@ public struct MediaSource: Codable, Identifiable, Hashable {
     public var subtitleStreams: [MediaStream] { mediaStreams?.filter { $0.type == "Subtitle" } ?? [] }
 }
 
-public struct MediaStream: Codable, Hashable, Identifiable {
+public struct MediaStream: Codable, Hashable, Identifiable, Sendable {
     public var index: Int?
     public var type: String?
     public var codec: String?
@@ -322,7 +322,7 @@ public struct MediaStream: Codable, Hashable, Identifiable {
 
 // MARK: - 播放信息
 
-public struct PlaybackInfo: Codable {
+public struct PlaybackInfo: Codable, Sendable {
     public var mediaSources: [MediaSource]?
     public var playSessionId: String?
     public var errorCode: String?
@@ -336,7 +336,7 @@ public struct PlaybackInfo: Codable {
 
 // MARK: - 列表响应
 
-public struct ItemsResponse: Codable {
+public struct ItemsResponse: Codable, Sendable {
     public var items: [EmbyItem]
     public var totalRecordCount: Int?
 
@@ -359,7 +359,7 @@ public struct ItemsResponse: Codable {
 
 // MARK: - 服务器公开信息
 
-public struct PublicSystemInfo: Codable {
+public struct PublicSystemInfo: Codable, Sendable {
     public var serverName: String?
     public var version: String?
     public var id: String?

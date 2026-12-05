@@ -35,7 +35,6 @@ enum AesGcmBlobCrypto {
             throw BackupError.malformed("Capy: 密文切分失败")
         }
 
-        var lastError: Error?
         for keyData in keys {
             // AES-128 / AES-256 都试
             for keyLen in [keyData.count, 16, 32] where keyLen <= keyData.count {
@@ -48,6 +47,6 @@ enum AesGcmBlobCrypto {
                 return plain
             }
         }
-        throw lastError ?? BackupError.malformed("Capy: 所有密钥均解密失败")
+        throw BackupError.malformed("Capy: 所有密钥均解密失败")
     }
 }

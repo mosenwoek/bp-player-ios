@@ -430,7 +430,7 @@ struct DetailView: View {
 
     private func download(_ target: EmbyItem) async {
         guard let server = store.activeServer,
-              let uid = store.userId else { return }
+              store.userId != nil else { return }
         downloading = true
         defer { downloading = false }
 

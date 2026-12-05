@@ -180,11 +180,8 @@ public final class TraktSync: ObservableObject {
                          body: [String: Any]? = nil,
                          authorized: Bool = true) async throws -> Data {
         guard !clientId.isEmpty else { throw TraktError.notConfigured }
-        guard var comps = URLComponents(string: apiBase + path) else {
-            throw TraktError.http(0, "地址拼接失败")
-        }
-        _ = comps
-        guard let url = comps.url else { throw TraktError.http(0, "地址非法") }
+        guard let comps = URLComponents(string: apiBase + path),
+              let url = comps.url else { throw TraktError.http(0, "地址非法") }
 
         var req = URLRequest(url: url)
         req.httpMethod = method

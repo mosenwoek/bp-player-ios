@@ -127,9 +127,8 @@ public final class WebDavClient {
     /// 逐级创建目录
     public func ensureDirectory() async throws {
         guard let dirURL = config.directoryURL else { throw WebDavError.badURL }
-        var path = dirURL.path
-        var components: [String] = []
-        for seg in path.split(separator: "/") where !seg.isEmpty { components.append(String(seg)) }
+        let path = dirURL.path
+        let components = path.split(separator: "/").map(String.init)
 
         guard let base = config.baseURL else { throw WebDavError.badURL }
         var current = base.absoluteString
@@ -195,8 +194,7 @@ public final class WebDavClient {
         if let absolute = URL(string: href), absolute.scheme != nil {
             resolved = absolute
         } else if let base = config.baseURL {
-            var path = href.hasPrefix("/") ? href : "/" + href
-            while path.hasPrefix("/") && base.path == "/" { path.removeFirst() }
+            let path = href.hasPrefix("/") ? href : "/" + href
             resolved = URL(string: base.absoluteString + path)
         } else {
             resolved = nil
