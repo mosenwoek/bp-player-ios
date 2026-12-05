@@ -263,10 +263,18 @@ public final class MPVBackend: NSObject, PlaybackBackend {
 
     private func command(_ args: [String]) {
         guard let mpv else { return }
-        var cArgs: [UnsafeMutablePointer<CChar>?] = args.map { strdup($0) }
-        defer { cArgs.forEach { free($0) } }
+        // mpv_command 要的是 UnsafePointer<UnsafePointer<CChar>?>
+        var cArgs: [UnsafePointer<CChar>?] = args.map { arg in
+            strdup(arg).map { UnsafePointer<CChar>($0) }
+        }
         cArgs.append(nil)
-        mpv_command(mpv, &cArgs)
+        _ = cArgs.withUnsafeBufferPointer { buf in
+            mpv_command(mpv, buf.baseAddress)
+        }
+        // 释放 strdup 出来的内存
+        for case let ptr? in cArgs.dropLast() {
+            free(UnsafeMutablePointer(mutating: ptr))
+        }
     }
 
     private func setOption(_ name: String, _ value: String) {
@@ -310,7 +318,7 @@ public final class MPVBackend: NSObject, PlaybackBackend {
 
     public func setVolume(_ volume: Float) {
         #if ENABLE_MPV
-        var v = max(0, min(100, volume * 100))
+        var v = Double(max(0, min(100, volume * 100)))
         guard let mpv else { return }
         mpv_set_property(mpv, "volume", MPV_FORMAT_DOUBLE, &v)
         #endif
