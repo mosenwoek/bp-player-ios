@@ -29,7 +29,7 @@ jobs:
   # ---------------------------------------------------------------- 编译验证
   build:
     name: 编译并打包（不需要签名）
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -132,7 +132,7 @@ jobs:
   #   TEAM_ID                         开发者 Team ID（10 位）
   signed:
     name: 签名导出 ipa
-    runs-on: macos-14
+    runs-on: macos-latest
     needs: build
     # 只在手动触发、且配了证书时才跑
     if: >
