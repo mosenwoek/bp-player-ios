@@ -110,9 +110,9 @@ public struct LiquidGlass<Content: View>: View {
                                      style: .continuous)
                         .fill(theme.card.opacity(strong ? 0.55 : 0.16))
                         .layerEffect(
-                            ShaderLibrary.default.liquidGlass(
-                                .float2(SIMD2<Float>(Float(geo.size.width), Float(geo.size.height))),
-                                .boundingRect
+                            Shader(
+                                function: ShaderFunction(library: .default, name: "liquidGlass"),
+                                arguments: [.float2(Float(geo.size.width), Float(geo.size.height))]
                             ),
                             maxSampleOffset: CGSize(width: 24, height: 24)
                         )
@@ -237,7 +237,7 @@ public struct GlassButtonStyle: ButtonStyle {
 
 // MARK: - 玻璃圆角矩形底（给任意视图垫一层）
 
-public struct GlassSurface<T: Shape>: View {
+public struct GlassSurface<T: InsettableShape>: View {
     public let shape: T
     public var fill: Double
     public var border: Bool
