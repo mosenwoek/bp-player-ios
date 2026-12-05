@@ -19,7 +19,8 @@ import UIKit
 #endif
 
 #if ENABLE_MPV
-import MPVKit
+// MPVKit 只是个空壳 target，真正的 mpv C API 头文件在 Libmpv.xcframework 里
+import Libmpv
 #endif
 
 // MARK: - 播放内核协议

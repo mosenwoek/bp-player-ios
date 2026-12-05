@@ -33,7 +33,7 @@
 		CB8802B2372A05C24B3CC671 /* ServerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD71DEE51CA6F5160127E7E0 /* ServerListView.swift */; };
 		0A3F84BDFF8C204BD8A74AA8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F83339D962D2D3484D94CD1 /* SettingsView.swift */; };
 		F62928A95683C252DA91C864 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 86BE5228102BBE430BCEEA46 /* Assets.xcassets */; };
-		B7DED3DA5D83F32914EB1B18 /* MPVKit in Frameworks */ = {isa = PBXBuildFile; productRef = 86A709ACB572314EA6CAB4B6 /* MPVKit */; };
+		42EFB6C8EE39CC501C58CE0C /* Libmpv in Frameworks */ = {isa = PBXBuildFile; productRef = 27AD19D6B7DE17E105FCE28B /* Libmpv */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -72,7 +72,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B7DED3DA5D83F32914EB1B18 /* MPVKit in Frameworks */,
+				42EFB6C8EE39CC501C58CE0C /* Libmpv in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -308,10 +308,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		86A709ACB572314EA6CAB4B6 /* MPVKit */ = {
+		27AD19D6B7DE17E105FCE28B /* Libmpv */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DC5BEAA825CB66ED6964F0AE /* XCRemoteSwiftPackageReference "MPVKit" */;
-			productName = MPVKit;
+			productName = Libmpv;
 		};
 /* End XCSwiftPackageProductDependency section */
 

@@ -43,9 +43,9 @@ jobs:
         run: |
           # gen_assets.py 需要 Pillow 画图标
           # GitHub runner 的 python3 可能受 PEP 668 限制，准备三级 fallback
-          python3 -m pip install --quiet --user pillow \
-            || python3 -m pip install --quiet --user --break-system-packages pillow \
-            || python3 -m pip install --quiet --break-system-packages pillow
+          python3 -m pip install --quiet --break-system-packages pillow \
+            || python3 -m pip install --quiet --user pillow \
+            || pip3 install --quiet --break-system-packages pillow
           python3 -c "import PIL; print('Pillow', PIL.__version__)"
 
       - name: 生成工程与资源
@@ -64,6 +64,15 @@ jobs:
           key: ${{ runner.os }}-spm-${{ hashFiles('BPPlayer.xcodeproj/project.pbxproj') }}
           restore-keys: |
             ${{ runner.os }}-spm-
+
+      - name: 解析 SPM 依赖
+        run: |
+          set -o pipefail
+          xcodebuild -resolvePackageDependencies \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -derivedDataPath build/DerivedData \
+            2>&1 | tail -20
 
       - name: 编译模拟器
         run: |

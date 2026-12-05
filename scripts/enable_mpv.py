@@ -37,8 +37,8 @@ def uid(*parts: str) -> str:
 
 
 PKG_REF_ID = uid("pkgref", PACKAGE_URL)
-PKG_PRODUCT_ID = uid("pkgproduct", "MPVKit")
-BUILD_FILE_ID = uid("buildfile", "MPVKit.framework")
+PKG_PRODUCT_ID = uid("pkgproduct", "Libmpv")
+BUILD_FILE_ID = uid("buildfile", "Libmpv.framework")
 
 
 def remove_block(text: str, begin: str, end: str) -> str:
@@ -141,7 +141,8 @@ def main() -> int:
         text = disable(text)
         state = "关闭"
     else:
-        product = "MPVKit-GPL" if args.gpl else "MPVKit"
+        # 必须依赖 Libmpv 产品（它带 mpv 头文件）；MPVKit 只是空壳
+        product = "Libmpv-GPL" if args.gpl else "Libmpv"
         text = enable(text, product)
         state = f"启用（{product}）"
 
