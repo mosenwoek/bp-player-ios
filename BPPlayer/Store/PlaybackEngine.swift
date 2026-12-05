@@ -1,0 +1,298 @@
+//
+//  PlaybackEngine.swift
+//  BP Player for iOS
+//
+//  AVPlayer 封装：进度上报、字幕轨道、后台音频、中断恢复。
+//  Android 端是 ExoPlayer + libmpv 双内核；iOS 的 libmpv 需要自己编 ffmpeg/mpv
+//  静态库并接入，这里先把 AVPlayer 这条路做扎实。
+//
+
+import Foundation
+import AVFoundation
+import Combine
+#if canImport(UIKit)
+import UIKit
+#endif
+
+@MainActor
+public final class PlaybackEngine: NSObject, ObservableObject {
+
+    // MARK: 发布状态
+
+    @Published public private(set) var isPlaying = false
+    @Published public private(set) var position: Double = 0
+    @Published public private(set) var duration: Double = 0
+    @Published public private(set) var buffered: Double = 0
+    @Published public private(set) var isBuffering = false
+    @Published public private(set) var errorMessage: String?
+    @Published public private(set) var ready = false
+
+    @Published public var rate: Float = 1.0 {
+        didSet { player.rate = isPlaying ? rate : 0 }
+    }
+    @Published public var volume: Float = 1.0 {
+        didSet { player.volume = volume }
+    }
+
+    // MARK: 内部
+
+    public let player = AVPlayer()
+    private var timeObserver: Any?
+    private var statusCancellable: AnyCancellable?
+    private var endObserver: NSObjectProtocol?
+    private var progressTask: Task<Void, Never>?
+
+    private var item: EmbyItem?
+    private var sessionId: String?
+    private var client: EmbyClient?
+    private var userId: String?
+    private var lastReported: Double = 0
+    private var subtitleItem: AVPlayerItem?
+
+    public override init() {
+        super.init()
+        player.actionAtItemEnd = .pause
+        player.automaticallyWaitsToMinimizeStalling = true
+        installTimeObserver()
+        configureAudioSession()
+    }
+
+    deinit {
+        // deinit 是 nonisolated，不能访问 @MainActor 隔离的属性。
+        // 观察者与定时器统一在 teardown() 里注销（视图 onDisappear 时调用）。
+        progressTask?.cancel()
+    }
+
+    // MARK: - 音频会话
+
+    private func configureAudioSession() {
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .moviePlayback,
+                                 options: [.allowAirPlay, .allowBluetoothA2DP])
+        try? session.setActive(true)
+        #endif
+    }
+
+    // MARK: - 加载
+
+    public func load(_ request: PlaybackRequest, client: EmbyClient, userId: String) async {
+        teardown()
+        self.item = request.item
+        self.sessionId = request.sessionId
+        self.client = client
+        self.userId = userId
+        self.duration = Ticks.seconds(request.item.runTimeTicks)
+
+        let asset = AVURLAsset(url: request.url)
+        let playerItem = AVPlayerItem(asset: asset)
+        playerItem.preferredForwardBufferDuration = 12
+        subtitleItem = playerItem
+
+        observe(playerItem)
+        player.replaceCurrentItem(with: playerItem)
+
+        if request.startSeconds > 1 {
+            let time = CMTime(seconds: request.startSeconds, preferredTimescale: 600)
+            await player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero)
+        }
+        player.play()
+        isPlaying = true
+        ready = true
+        startProgressReporting()
+        NotificationCenter.default.post(name: .bpPlaybackStarted, object: nil)
+    }
+
+    private func observe(_ playerItem: AVPlayerItem) {
+        statusCancellable = playerItem.publisher(for: \.status, options: [.new])
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] status in
+                guard let self else { return }
+                switch status {
+                case .failed:
+                    self.errorMessage = playerItem.error?.localizedDescription ?? "无法播放此媒体"
+                    self.isPlaying = false
+                case .readyToPlay:
+                    let d = playerItem.duration.seconds
+                    if d.isFinite, d > 0 { self.duration = d }
+                    self.isBuffering = false
+                default:
+                    break
+                }
+            }
+
+        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        endObserver = NotificationCenter.default.addObserver(
+            forName: .AVPlayerItemDidPlayToEndTime, object: playerItem, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in await self?.handlePlaybackEnded() }
+        }
+    }
+
+    private func installTimeObserver() {
+        let interval = CMTime(seconds: 0.5, preferredTimescale: 600)
+        timeObserver = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
+            guard let self else { return }
+            let s = time.seconds
+            if s.isFinite { self.position = s }
+            if let item = self.player.currentItem {
+                let ranges = item.loadedTimeRanges
+                if let last = ranges.last?.timeRangeValue {
+                    let end = (last.start + last.duration).seconds
+                    if end.isFinite { self.buffered = end }
+                }
+            }
+            // 用 timeControlStatus 轮询替代 KVO 订阅，避免未文档化的 KVO 依赖
+            let status = self.player.timeControlStatus
+            self.isBuffering = status == .waitingToPlayAtSpecifiedRate
+            if status == .playing { self.isPlaying = true }
+            else if status == .paused, self.player.rate == 0 { self.isPlaying = false }
+        }
+    }
+
+    // MARK: - 控制
+
+    public func play() {
+        if player.rate == 0 { player.play() }
+        isPlaying = true
+    }
+
+    public func pause() {
+        player.pause()
+        isPlaying = false
+    }
+
+    public func toggle() { isPlaying ? pause() : play() }
+
+    public func seek(to seconds: Double, precise: Bool = false) async {
+        let clamped = max(0, min(seconds, max(0, duration - 0.5)))
+        let time = CMTime(seconds: clamped, preferredTimescale: 600)
+        await player.seek(to: time,
+                          toleranceBefore: precise ? .zero : CMTime(seconds: 1, preferredTimescale: 600),
+                          toleranceAfter: precise ? .zero : CMTime(seconds: 1, preferredTimescale: 600))
+        position = clamped
+    }
+
+    public func skip(_ delta: Double) async {
+        await seek(to: position + delta)
+    }
+
+    // MARK: - 字幕
+
+    public enum SubtitleChoice: Hashable, Identifiable {
+        case off
+        case embedded(index: Int, label: String)
+
+        public var id: String {
+            switch self {
+            case .off: return "off"
+            case let .embedded(index, _): return "embed-\(index)"
+            }
+        }
+        public var label: String {
+            switch self {
+            case .off: return "关闭字幕"
+            case let .embedded(_, label): return label
+            }
+        }
+    }
+
+    public func availableSubtitles(_ streams: [MediaStream]) -> [SubtitleChoice] {
+        [.off] + streams.map { SubtitleChoice.embedded(index: $0.index ?? 0, label: $0.label) }
+    }
+
+    /// AVPlayer 只能选择 mediaSelection，无法加载外部 srt。
+    /// 外挂字幕需要走 AVPlayerItemLegibleOutput 或自绘叠加层，这里先支持内嵌轨道。
+    public func selectSubtitle(_ choice: SubtitleChoice) {
+        guard let item = subtitleItem?.asset else { return }
+        let group = AVMediaCharacteristic.legible
+        guard let characteristic = item.availableMediaCharacteristicsWithMediaSelectionOptions
+            .first(where: { $0 == group }),
+              let mediaGroup = subtitleItem?.asset.mediaSelectionGroup(forMediaCharacteristic: characteristic)
+        else { return }
+
+        switch choice {
+        case .off:
+            subtitleItem?.select(nil, in: mediaGroup)
+        case let .embedded(index, _):
+            let options = mediaGroup.options
+            if index < options.count {
+                subtitleItem?.select(options[index], in: mediaGroup)
+            }
+        }
+    }
+
+    // MARK: - 进度上报
+
+    private func startProgressReporting() {
+        progressTask?.cancel()
+        progressTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 10 * 1_000_000_000)
+                guard let self else { return }
+                await self.reportProgress()
+            }
+        }
+    }
+
+    private func reportProgress() async {
+        guard let client, let userId, let item, position > 0 else { return }
+        // 位置没动就不发，省流量
+        guard abs(position - lastReported) > 2 else { return }
+        lastReported = position
+        await client.reportProgress(itemId: item.id, userId: userId,
+                                    positionSeconds: position, isPaused: !isPlaying)
+    }
+
+    private func handlePlaybackEnded() async {
+        isPlaying = false
+        if let client, let userId, let item {
+            await client.reportProgress(itemId: item.id, userId: userId,
+                                        positionSeconds: duration, played: true)
+        }
+        NotificationCenter.default.post(name: .bpPlaybackEnded, object: nil)
+    }
+
+    // MARK: - 清理
+
+    public func teardown() {
+        progressTask?.cancel()
+        progressTask = nil
+        Task { await reportProgress() }
+        if let timeObserver {
+            player.removeTimeObserver(timeObserver)
+            self.timeObserver = nil
+        }
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+        statusCancellable = nil
+        if let endObserver {
+            NotificationCenter.default.removeObserver(endObserver)
+            self.endObserver = nil
+        }
+        isPlaying = false
+        ready = false
+        position = 0
+        buffered = 0
+        errorMessage = nil
+    }
+}
+
+// MARK: - 通知
+
+public extension Notification.Name {
+    static let bpPlaybackStarted = Notification.Name("bp.playback.started")
+    static let bpPlaybackEnded = Notification.Name("bp.playback.ended")
+}
+
+// MARK: - AVURLAsset 头字段（AVFoundation 已提供 AVURLAssetHTTPHeaderFieldsKey，无需重复声明）
+
+// MARK: - 时间格式
+
+public extension CMTime {
+    var displayText: String {
+        let s = seconds
+        guard s.isFinite, s >= 0 else { return "--:--" }
+        return timeString(s)
+    }
+}

@@ -1,0 +1,250 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      export_method:
+        description: '签名导出方式（需要配好 Secrets）'
+        required: true
+        default: 'ad-hoc'
+        type: choice
+        options:
+          - development
+          - ad-hoc
+          - app-store
+          - enterprise
+
+env:
+  SCHEME: BPPlayer
+  PROJECT: BPPlayer.xcodeproj
+  BUNDLE_ID: com.mosenwoek.bpplayer
+
+jobs:
+  # ---------------------------------------------------------------- 编译验证
+  build:
+    name: 编译并打包（不需要签名）
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 显示工具链
+        run: |
+          xcodebuild -version
+          swift --version
+          python3 --version
+
+      - name: 安装脚本依赖
+        run: |
+          # gen_assets.py 需要 Pillow 画图标
+          # GitHub runner 的 python3 可能受 PEP 668 限制，准备三级 fallback
+          python3 -m pip install --quiet --user pillow \
+            || python3 -m pip install --quiet --user --break-system-packages pillow \
+            || python3 -m pip install --quiet --break-system-packages pillow
+          python3 -c "import PIL; print('Pillow', PIL.__version__)"
+
+      - name: 生成工程与资源
+        run: |
+          python3 scripts/gen_xcodeproj.py
+          python3 scripts/gen_assets.py
+          python3 scripts/parse_swift.py
+          python3 scripts/check_pbxproj.py
+
+      - name: 编译模拟器
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee build-sim.log | grep -E "error:|warning: .*(deprecat|unused)|BUILD (SUCCEEDED|FAILED)" || true
+          if grep -q "BUILD FAILED" build-sim.log; then
+            echo "::error::模拟器编译失败"
+            grep -E "error:" build-sim.log | head -50
+            exit 1
+          fi
+          grep "BUILD SUCCEEDED" build-sim.log
+
+      - name: 编译真机 arm64（未签名）
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee build-device.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          if grep -q "BUILD FAILED" build-device.log; then
+            echo "::error::真机编译失败"
+            grep -E "error:" build-device.log | head -50
+            exit 1
+          fi
+          grep "BUILD SUCCEEDED" build-device.log
+
+      - name: 组装未签名 ipa
+        run: |
+          APP=build/DerivedData/Build/Products/Release-iphoneos/BPPlayer.app
+          test -d "$APP" || { echo "::error::找不到 $APP"; exit 1; }
+          rm -rf artifacts && mkdir -p artifacts/Payload
+          cp -R "$APP" artifacts/Payload/
+          # 未签名包去掉签名残留，避免某些侧载工具误判
+          rm -rf artifacts/Payload/BPPlayer.app/_CodeSignature 2>/dev/null || true
+          cd artifacts && zip -qry BPPlayer-unsigned.ipa Payload
+          ls -lh BPPlayer-unsigned.ipa
+          echo "### 未签名 ipa" >> "$GITHUB_STEP_SUMMARY"
+          echo "可以审代码、静态分析；装到手机需要签名（见 README）。" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 上传编译日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            build-sim.log
+            build-device.log
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BPPlayer-unsigned-ipa
+          path: artifacts/BPPlayer-unsigned.ipa
+          retention-days: 14
+
+  # ---------------------------------------------------------------- 签名出 ipa
+  # 需要 Secrets：
+  #   BUILD_CERTIFICATE_BASE64        .p12 的 base64（单行）
+  #   P12_PASSWORD                    .p12 密码
+  #   BUILD_PROVISION_PROFILE_BASE64  .mobileprovision 的 base64（单行）
+  #   KEYCHAIN_PASSWORD               临时 keychain 密码（随便设）
+  #   TEAM_ID                         开发者 Team ID（10 位）
+  signed:
+    name: 签名导出 ipa
+    runs-on: macos-14
+    needs: build
+    # 只在手动触发、且配了证书时才跑
+    if: >
+      github.event_name == 'workflow_dispatch' &&
+      github.event.inputs.export_method != ''
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检查 Secrets 是否齐全
+        id: check
+        env:
+          CERT_B64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          PROFILE_B64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          missing=""
+          [ -z "$CERT_B64" ]    && missing="$missing BUILD_CERTIFICATE_BASE64"
+          [ -z "$PROFILE_B64" ] && missing="$missing BUILD_PROVISION_PROFILE_BASE64"
+          [ -z "$TEAM_ID" ]     && missing="$missing TEAM_ID"
+          if [ -n "$missing" ]; then
+            echo "::warning::缺少 Secrets:$missing —— 跳过签名，只保留未签名包"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 安装依赖并生成工程
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          python3 -m pip install --quiet --user pillow
+          python3 scripts/gen_xcodeproj.py
+          python3 scripts/gen_assets.py
+
+      - name: 导入证书与描述文件
+        if: steps.check.outputs.ready == 'true'
+        env:
+          CERT_B64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          CERT_PASS: ${{ secrets.P12_PASSWORD }}
+          PROFILE_B64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
+          KEYCHAIN_PASS: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          CERT_PATH="$RUNNER_TEMP/build_cert.p12"
+          PROFILE_PATH="$RUNNER_TEMP/build_profile.mobileprovision"
+          KEYCHAIN="$RUNNER_TEMP/app-signing.keychain-db"
+
+          # macOS 是 BSD base64，解码用 -D，输出用 -o
+          echo -n "$CERT_B64"    | base64 -D -o "$CERT_PATH"
+          echo -n "$PROFILE_B64" | base64 -D -o "$PROFILE_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security import "$CERT_PATH" -P "$CERT_PASS" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security list-keychain -d user -s "$KEYCHAIN" "$(security list-keychains -d user | tr -d '"')"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/"
+
+          echo "✓ 证书与描述文件已导入"
+
+      - name: Archive 并导出
+        if: steps.check.outputs.ready == 'true'
+        env:
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          EXPORT_METHOD: ${{ github.event.inputs.export_method }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/BPPlayer.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            -allowProvisioningUpdates \
+            archive 2>&1 | tee archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
+          if grep -q "ARCHIVE FAILED" archive.log; then
+            grep -E "error:" archive.log | head -50
+            exit 1
+          fi
+
+          # macOS 自带 plutil，逐条插入，无缩进问题
+          PLIST_FILE=build/ExportOptions.plist
+          rm -f "$PLIST_FILE"
+          plutil -create xml1 "$PLIST_FILE"
+          plutil -insert method            -string "$EXPORT_METHOD" "$PLIST_FILE"
+          plutil -insert teamID            -string "$TEAM_ID"       "$PLIST_FILE"
+          plutil -insert signingStyle      -string automatic        "$PLIST_FILE"
+          plutil -insert stripSwiftSymbols -bool YES                "$PLIST_FILE"
+          plutil -insert compileBitcode    -bool NO                 "$PLIST_FILE"
+          plutil -insert destination       -string export           "$PLIST_FILE"
+          echo "✓ ExportOptions.plist:"
+          plutil -p "$PLIST_FILE"
+
+          xcodebuild -exportArchive \
+            -archivePath build/BPPlayer.xcarchive \
+            -exportPath build/ipa \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -allowProvisioningUpdates
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          name: BPPlayer-signed-ipa
+          path: build/ipa/*.ipa
+          retention-days: 30
+
+      - name: 提示
+        if: steps.check.outputs.ready != 'true'
+        run: |
+          echo "### 跳过签名" >> "$GITHUB_STEP_SUMMARY"
+          echo "未配置签名 Secrets，本次只产出未签名包。" >> "$GITHUB_STEP_SUMMARY"

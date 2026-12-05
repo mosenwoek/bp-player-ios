@@ -1,0 +1,29 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+
+# 注意：project.pbxproj 和 scheme 是提交的（仓库开箱可用）。
+# 它们由 scripts/gen_xcodeproj.py 生成；源码增删文件后重跑脚本再提交。
+
+# 产物
+*.ipa
+*.xcarchive
+*.dSYM
+ExportOptions.plist
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# macOS
+.DS_Store
+
+# 校验产物（可随时重新生成）
+motion-preview/

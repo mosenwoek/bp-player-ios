@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- iOS 应用默认具备网络访问能力，无需显式声明沙盒键。
+	     如需 iCloud / 推送 / App Group，在此追加对应 entitlement。 -->
+</dict>
+</plist>
