@@ -52,7 +52,7 @@ Android 版的 139 个类里，功能模块已全部按 iOS 原生方式重写�
 | WebDAV 备份 | `WebDav` PROPFIND/MKCOL/PUT | ✅ |
 | Trakt 同步 | `TraktSync` device code + scrobble | ✅ |
 | 离线下载 | `DownloadEngine` 4 段 Range 并发 | ✅ |
-| 双播放内核 | AVPlayer + libmpv(MPVKit) | ✅ 可选编译 |
+| 双播放内核 | AVPlayer + libmpv(MPVKit) | ✅ 已验证编译 |
 | 聚合搜索 | `ServerStore.aggregateSearch` 并行 | ✅ |
 | 剧集/季切换、多版本预选 | `DetailView` | ✅ |
 | 手势（进度/亮度/音量/倍速） | `PlayerView` 三分区 | ✅ |
@@ -80,7 +80,16 @@ Payload/BPPlayer.app/BPPlayer
 Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
 ```
 
-代码规模：**26 个 Swift 文件 / 10,700 行**，零第三方依赖（libmpv 可选）。
+代码规模：**26 个 Swift 文件 / 10,700 行**。
+
+libmpv 内核也验证过了：
+
+```
+run 47542651171 · success · 4m25s（拉 MPVKit 约 300MB）
+build-sim.log    ** BUILD SUCCEEDED **
+build-device.log ** BUILD SUCCEEDED **   0 error
+import Libmpv 通过传递依赖解析成功，mpv_* 符号可调用
+```
 
 在线构建：https://github.com/mosenwoek/bp-player-ios/actions
 
