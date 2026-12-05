@@ -19,7 +19,7 @@ run 47531209411 · success · 2m7s
 build-sim.log    ** BUILD SUCCEEDED **   0 error   1 warning
 build-device.log ** BUILD SUCCEEDED **   0 error   1 warning
 
-产物：BPPlayer-unsigned.ipa  1.0 MB
+产物：BPPlayer-unsigned.ipa  11.2 MB
      Payload/BPPlayer.app/BPPlayer
      Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
 
@@ -68,6 +68,55 @@ Android 版的 139 个类里，功能模块已全部按 iOS 原生方式重写�
 
 ---
 
+## 照搬 APK 的内容
+
+从 `BP PLAYER.apk`（31.7 MB）逐项搬过来的部分：
+
+| APK 里的东西 | 怎么搬的 | 现在在哪 |
+|---|---|---|
+| `assets/liquid/material.agsl`（194 行 AGSL） | **逐行翻译成 Metal** | `Theme/LiquidGlass.metal` |
+| `assets/liquid/hw_material.agsl`（83 行） | 同上（参考实现） | 同上 |
+| `assets/opencc/*.txt.gz`（4 个词典） | 原样搬 + zlib 解压 + 最长匹配算法 | `Resources/AndroidAssets/opencc/` |
+| `assets/server-icons-local/*.gif`（16 个动画） | 原样搬 + ImageIO 解帧播放 | `Resources/AndroidAssets/server-icons-local/` |
+| `assets/shin-running.gif` | 原样搬 | `Resources/AndroidAssets/` |
+| `assets/cacert.pem` | 原样搬 | `Resources/AndroidAssets/` |
+| `assets/capy_prefs.json` | 原样搬（Capy 备份格式样本） | `Resources/AndroidAssets/` |
+| `assets/licenses/lucide.txt` | 原样搬 | `Resources/AndroidAssets/licenses/` |
+| `Theme.java` 四套主题色值 | 逐值照抄（含 ARGB） | `Theme/Theme.swift` |
+| `LucideNavGlyph.java` 图标路径 | `moveTo/lineTo/cubicTo` 逐条翻译 | `Theme/LucideIcons.swift` |
+| `Glass.java / GlassHw.java / LiquidGpu.java` 参数 | 逐项映射 | `Theme/Glass.swift` |
+
+### 体积对照
+
+```
+APK  31.7 MB，其中 lib/*.so 就占 37.7 MB（解压后）：
+     libavcodec 12.4  libmpv 8.3  libffmpegJNI 6.8
+     libavfilter 4.3  libavformat 3.4  其余 3.4
+     → ffmpeg + libmpv 静态二进制，和代码量无关
+
+iOS  ipa 11.2 MB：
+     AndroidAssets 10.2 MB（词典 + GIF）
+     default.metallib 15.6 KB（液态玻璃 shader 编译产物）
+     BPPlayer 可执行文件 ~5.5 MB
+```
+
+iOS 上没有把 ffmpeg/libmpv 编进去（那需要单独拉 300 MB 的 MPVKit xcframework，
+用 CI 的 `enable_mpv` 开关可启用）。
+
+### shader 移植说明
+
+AGSL → MSL 的关键映射：
+
+```
+AGSL  uniform shader backdrop; backdrop.eval(p)
+MSL   SwiftUI::Layer layer;    layer.sample(uv)      // uv 归一化
+
+AGSL  half4 main(float2 p)                          // p 是像素
+MSL   half4 liquidGlass(float2 p, SwiftUI::Layer layer, constant GlassUniforms &u)
+```
+
+算法本体（圆角 SDF、轮廓法线、rim 剖面、菲涅尔、24 抽样磨砂、色散）逐行保留。
+
 ## 构建验证 ✅
 
 ```
@@ -80,7 +129,7 @@ Payload/BPPlayer.app/BPPlayer
 Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
 ```
 
-代码规模：**26 个 Swift 文件 / 10,700 行**。
+代码规模：**31 个 Swift 文件 + 1 个 Metal shader**。
 
 libmpv 内核也验证过了：
 
