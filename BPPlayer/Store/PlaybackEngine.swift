@@ -334,6 +334,11 @@ extension AVPlayerBackend {
                    userId: "")
     }
 
+    /// 协议要求：seek(to:)（单参数）。带默认参数的方法不算满足协议。
+    public func seek(to seconds: Double) async {
+        await seek(to: seconds, precise: false)
+    }
+
     public func setRate(_ rate: Float) {
         self.rate = rate
     }
