@@ -9,6 +9,11 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
     inputs:
+      enable_mpv:
+        description: '启用 libmpv 内核（首次拉 MPVKit 约 300MB，较慢）'
+        required: false
+        default: false
+        type: boolean
       export_method:
         description: '签名导出方式（需要配好 Secrets）'
         required: true
@@ -52,7 +57,12 @@ jobs:
         run: |
           python3 scripts/gen_xcodeproj.py
           python3 scripts/gen_assets.py
-          python3 scripts/enable_mpv.py
+          if [ "${{ github.event.inputs.enable_mpv }}" = "true" ]; then
+            python3 scripts/enable_mpv.py
+          else
+            echo "未启用 MPV（推送触发默认关闭，手动触发可勾选 enable_mpv）"
+            python3 scripts/enable_mpv.py --off
+          fi
           python3 scripts/check_pbxproj.py
 
       - name: 缓存 SPM 依赖
@@ -183,10 +193,15 @@ jobs:
       - name: 安装依赖并生成工程
         if: steps.check.outputs.ready == 'true'
         run: |
-          python3 -m pip install --quiet --user pillow
+          python3 -m pip install --quiet --user pillow \
+            || python3 -m pip install --quiet --break-system-packages pillow
           python3 scripts/gen_xcodeproj.py
           python3 scripts/gen_assets.py
-          python3 scripts/enable_mpv.py
+          if [ "${{ github.event.inputs.enable_mpv }}" = "true" ]; then
+            python3 scripts/enable_mpv.py
+          else
+            python3 scripts/enable_mpv.py --off
+          fi
 
       - name: 导入证书与描述文件
         if: steps.check.outputs.ready == 'true'

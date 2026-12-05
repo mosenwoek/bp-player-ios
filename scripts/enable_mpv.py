@@ -37,8 +37,8 @@ def uid(*parts: str) -> str:
 
 
 PKG_REF_ID = uid("pkgref", PACKAGE_URL)
-PKG_PRODUCT_ID = uid("pkgproduct", "Libmpv")
-BUILD_FILE_ID = uid("buildfile", "Libmpv.framework")
+PKG_PRODUCT_ID = uid("pkgproduct", "MPVKit")
+BUILD_FILE_ID = uid("buildfile", "MPVKit.framework")
 
 
 def remove_block(text: str, begin: str, end: str) -> str:
@@ -141,8 +141,9 @@ def main() -> int:
         text = disable(text)
         state = "关闭"
     else:
-        # 必须依赖 Libmpv 产品（它带 mpv 头文件）；MPVKit 只是空壳
-        product = "Libmpv-GPL" if args.gpl else "Libmpv"
+        # 产品必须选 MPVKit：它会带着 Libmpv / _FFmpeg 等 binaryTarget 一起链接。
+        # 代码里 import Libmpv 靠的是传递依赖，xcframework 自带 modulemap。
+        product = "MPVKit-GPL" if args.gpl else "MPVKit"
         text = enable(text, product)
         state = f"启用（{product}）"
 
