@@ -37,14 +37,52 @@ Info.plist
 
 ## 先说结论
 
-| 项目 | 状态 |
+Android 版的 139 个类里，功能模块已全部按 iOS 原生方式重写。
+
+| Android 模块 | iOS 实现 | 状态 |
+|---|---|---|
+| 多服务器 / 多线路 | `ServerStore` + 故障自动切换 | ✅ |
+| 秘密基地（密码保护） | `Vault`，PBKDF2-SHA256 12 万轮 | ✅ |
+| 剪贴板识别服务器 | `ServerClip`，支持 emby:// 与多行粘贴 | ✅ |
+| dandanplay 弹幕 | `DanmakuAPI` 全协议 + 严格校验 | ✅ |
+| 弹幕渲染 | `DanmakuRenderer` 三模式轨道调度 | ✅ |
+| 弹幕源管理 | `DanmakuSources` 多源 + 探测 | ✅ |
+| 本机加密备份 | `BackupCrypto` AES-256-GCM + PBKDF2 | ✅ |
+| Hills/Capy/Yamby 互导 | `Backup.swift` 三格式解析 | ✅ |
+| WebDAV 备份 | `WebDav` PROPFIND/MKCOL/PUT | ✅ |
+| Trakt 同步 | `TraktSync` device code + scrobble | ✅ |
+| 离线下载 | `DownloadEngine` 4 段 Range 并发 | ✅ |
+| 双播放内核 | AVPlayer + libmpv(MPVKit) | ✅ 可选编译 |
+| 聚合搜索 | `ServerStore.aggregateSearch` 并行 | ✅ |
+| 剧集/季切换、多版本预选 | `DetailView` | ✅ |
+| 手势（进度/亮度/音量/倍速） | `PlayerView` 三分区 | ✅ |
+| 液态玻璃 / 四套主题 | `Theme.swift` | ✅ |
+| 三动效 | `MotionKit.swift` 数学 1:1 | ✅ |
+
+| 未迁移 | 原因 |
 |---|---|
-| 三个动效的数学公式 | ✅ 逐字移植，数值已校验（见 `motion-preview/VERIFY.md`） |
-| Emby API 客户端 | ✅ 浏览 / 搜索 / 详情 / 剧集 / 播放 / 进度上报 |
-| 播放内核 | ⚠️ AVPlayer（系统硬解）。libmpv 未集成，见下文 |
-| Android 图标、OpenCC、弹幕、Trakt | ❌ 未移植 |
+| ExoPlayer 引擎 | iOS 上不存在，用系统 AVPlayer 替代 |
+| Android 通知栏控制 | iOS 用 `MPNowPlayingInfoCenter`（待接） |
+| 弹幕 ASS 渲染 | libmpv 内核支持，AVPlayer 需自绘层 |
+| zip 格式备份 | iOS 无 `unzip` 可执行文件，提示先解压 |
 
 ---
+
+## 构建验证 ✅
+
+```
+run 47540915334 · success · 2m23s
+build-sim.log    ** BUILD SUCCEEDED **   0 error   0 warning
+build-device.log ** BUILD SUCCEEDED **   0 error   0 warning
+
+BPPlayer-unsigned.ipa   1.5 MB
+Payload/BPPlayer.app/BPPlayer
+Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
+```
+
+代码规模：**26 个 Swift 文件 / 10,700 行**，零第三方依赖（libmpv 可选）。
+
+在线构建：https://github.com/mosenwoek/bp-player-ios/actions
 
 ## 一、要出包，你必须有一台 Mac
 
