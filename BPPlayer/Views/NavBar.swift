@@ -167,6 +167,7 @@ public struct NavBar: View {
     @State private var lastMoveTime: Date = .distantPast
     @State private var relaxTask: Task<Void, Never>?
 
+    @State private var railWidth: CGFloat = 0
     @State private var tabCenters: [CGFloat] = []
     @State private var tabWidths: [CGFloat] = []
 
@@ -243,7 +244,7 @@ public struct NavBar: View {
             ? tabWidths[activeIndex] : 52
         let px = center ?? currentCenter()
         let half = min(max(halfHeight * 0.96, activeWidth * 0.38) + 5 * displayScale * lift,
-                       UIScreen.main.bounds.width * 0.47)
+                       railWidth * 0.47)
         let clamped = max(half, min((tabCenters.last ?? 0) + half, px))
         let sign = slideDirection < 0 ? CGFloat(-1) : 1
         let room = sign > 0 ? clamped - half : (tabCenters.last ?? 0) - clamped + half
@@ -365,6 +366,7 @@ public struct NavBar: View {
     private func measure(width: CGFloat, height: CGFloat) {
         let count = CGFloat(tabs.count)
         guard width > 0, count > 0 else { return }
+        railWidth = width
         let itemW = width / count
         tabWidths = Array(repeating: itemW, count: tabs.count)
         tabCenters = (0..<tabs.count).map { itemW * (CGFloat($0) + 0.5) }
