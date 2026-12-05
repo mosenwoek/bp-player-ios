@@ -174,7 +174,8 @@ public final class DownloadEngine: ObservableObject {
             }
             running.insert(next.id)
             let handle = Task { @MainActor [weak self] in
-                await self?.run(next)
+                guard let self else { return }
+                await self.run(next)
             }
             observers[next.id] = handle
         }

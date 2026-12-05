@@ -357,7 +357,8 @@ extension AVPlayerBackend {
               let group = item.mediaSelectionGroup(forMediaCharacteristic: .legible) else { return [] }
         return group.options.enumerated().map { pair in
             let (idx, option) = pair
-            MPTrack(id: idx, label: option.displayName, language: option.languageTag)
+            MPTrack(id: idx, label: option.displayName,
+                        language: option.extendedLanguageTag ?? option.locale?.identifier)
         }
     }
 
