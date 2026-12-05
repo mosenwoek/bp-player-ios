@@ -190,9 +190,18 @@ public final class WebDavClient {
     }
 
     public func download(_ href: String) async throws -> Data {
-        guard let url = URL(string: href) ?? config.directoryURL.map({ _ in URL(string: href) }) else {
-            throw WebDavError.badURL
+        // href 可能是绝对地址（PROPFIND 返回的），也可能是相对路径
+        let resolved: URL?
+        if let absolute = URL(string: href), absolute.scheme != nil {
+            resolved = absolute
+        } else if let base = config.baseURL {
+            var path = href.hasPrefix("/") ? href : "/" + href
+            while path.hasPrefix("/") && base.path == "/" { path.removeFirst() }
+            resolved = URL(string: base.absoluteString + path)
+        } else {
+            resolved = nil
         }
+        guard let url = resolved else { throw WebDavError.badURL }
         let req = makeRequest("GET", url: url)
         let (data, http) = try await send(req)
         guard (200..<300).contains(http.statusCode) else {
